@@ -9,6 +9,8 @@ import PlayerHand from './PlayerHand';
 import ColorPicker from './ColorPicker';
 import PassOverlay from './PassOverlay';
 import GameOverModal from './GameOverModal';
+import MobileGameTable from './MobileGameTable';
+import useIsMobile from '../../hooks/useIsMobile';
 
 const SEAT_LAYOUT = {
   2: ['top'],
@@ -98,6 +100,7 @@ export default function GameTable({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [intro, setIntro] = useState(true);
+  const isMobile = useIsMobile();
   const fxTimer = useRef(null);
 
   const players = view?.players || [];
@@ -150,6 +153,7 @@ export default function GameTable({
 
   // Keyboard shortcuts keep the table fast for desktop players.
   useEffect(() => {
+    if (isMobile) return undefined;
     const onKey = (e) => {
       if (e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
       if (e.repeat) return;
@@ -161,7 +165,7 @@ export default function GameTable({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [canDraw, canPass, canUno, onDraw, onPass, onUno]);
+  }, [canDraw, canPass, canUno, onDraw, onPass, onUno, isMobile]);
 
   const copyCode = async () => {
     if (!room?.code) return;
@@ -184,6 +188,49 @@ export default function GameTable({
 
   const specialFx = fx ? (SPECIAL_FX[fx.card?.value] || SPECIAL_FX[fx.type]) : null;
   const feedItems = (feed && feed.length ? feed : [...(view?.log || [])].reverse()).slice(0, 4);
+
+  // Phones get a purpose-built touch table instead of the desktop HUD scaled down.
+  if (isMobile) {
+    return (
+      <MobileGameTable
+        view={view}
+        selfId={selfId}
+        selfMeta={selfMeta}
+        mode={mode}
+        room={room}
+        turnSeconds={turnSeconds}
+        connection={connection}
+        busy={busy}
+        error={error}
+        fx={fx}
+        feed={feed}
+        isHost={isHost}
+        rematchVotes={rematchVotes}
+        humanCount={humanCount}
+        showPass={showPass}
+        onReveal={onReveal}
+        onPlay={onPlay}
+        onPlayDrawn={onPlayDrawn}
+        onDraw={onDraw}
+        onPass={onPass}
+        onUno={onUno}
+        onCatchUno={onCatchUno}
+        onChallenge={onChallenge}
+        onDismissChallenge={onDismissChallenge}
+        onChooseColor={onChooseColor}
+        onCancelWild={onCancelWild}
+        pendingWild={pendingWild}
+        onNextRound={onNextRound}
+        onRestart={onRestart}
+        onLeave={onLeave}
+        onRematch={onRematch}
+        onVoteRematch={onVoteRematch}
+        onClearError={onClearError}
+        onClearFx={onClearFx}
+        onCopyCode={onCopyCode}
+      />
+    );
+  }
 
   return (
     <div className={`game ${mode === 'online' ? 'game--online' : ''}`}>
@@ -278,10 +325,36 @@ export default function GameTable({
         </AnimatePresence>
       </header>
 
+      <section className="matchhud" aria-label="Match scoreboard">
+        <div className="matchhud__label">
+          <span>LIVE MATCH</span>
+          <b>ROUND {view?.roundNumber ?? 1}</b>
+        </div>
+        <div className="matchhud__players">
+          {players.map((player) => (
+            <div
+              key={player.id}
+              className={`matchhud__player ${player.id === selfId ? 'is-self' : ''} ${view?.turnPlayerId === player.id && view?.status === 'playing' ? 'is-turn' : ''} ${player.connected === false ? 'is-off' : ''}`}
+              style={{ '--accent': `var(--${player.color || 'purple'})` }}
+              title={`${player.name} — ${player.score} pts`}
+            >
+              <span className="matchhud__dot" />
+              <span className="matchhud__name">{player.name}</span>
+              <b>{player.handCount}</b><em>cards</em>
+            </div>
+          ))}
+        </div>
+        <div className="matchhud__target">
+          TARGET <b>{view?.targetScore ?? 500}</b>
+        </div>
+      </section>
+
       <main className="game__stage">
         <div className="game__table">
           <div className="game__table-glow" aria-hidden="true" />
           <div className="arena">
+            <div className="arena__table" aria-hidden="true" />
+            <div className="arena__axis" aria-hidden="true" />
             {seats.map(({ player, position }) => (
               <OpponentSeat
                 key={player.id}
@@ -333,6 +406,11 @@ export default function GameTable({
 
         <div className="game__dock">
           <div className="game__controls">
+            <div className="game__control-head">
+              <span className="game__control-led" />
+              COMMAND DECK <b>{isYourTurn ? 'YOUR TURN' : 'STANDBY'}</b>
+              <em>{hand.length} IN HAND</em>
+            </div>
             <div className="game__control-main">
               {selfMeta?.canPass ? (
                 <>

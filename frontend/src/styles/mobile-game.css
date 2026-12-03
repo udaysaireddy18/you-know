@@ -1,0 +1,679 @@
+/* =========================================================
+   YOU KNOW — touch-first game table
+   A dedicated phone layout: rivals, live pile, command deck
+   and a thumb-reachable hand. Desktop keeps GameTable.
+   ========================================================= */
+
+@keyframes mgamePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 229, 255, 0.35); }
+  50% { box-shadow: 0 0 0 7px rgba(0, 229, 255, 0); }
+}
+
+@keyframes mgameRivalPulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.92); }
+  50% { opacity: 0; transform: scale(1.35); }
+}
+
+@media (max-width: 720px) {
+  .mgame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    height: 100dvh;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    overflow: hidden;
+    color: var(--text);
+    font-family: var(--font-body);
+    background: var(--bg-deep);
+    isolation: isolate;
+  }
+
+  .mgame__glow,
+  .mgame__grid {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .mgame__glow {
+    background:
+      radial-gradient(70% 38% at 50% 36%, rgba(136, 85, 255, 0.2), transparent 70%),
+      radial-gradient(50% 30% at 100% 84%, rgba(0, 229, 255, 0.11), transparent 72%),
+      radial-gradient(40% 28% at 0% 10%, rgba(255, 43, 214, 0.09), transparent 72%);
+  }
+
+  .mgame__grid {
+    opacity: 0.16;
+    background-image:
+      linear-gradient(rgba(150, 170, 255, 0.16) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(150, 170, 255, 0.16) 1px, transparent 1px);
+    background-size: 30px 30px;
+    mask-image: linear-gradient(180deg, black, transparent 78%);
+  }
+
+  /* ---------- Top bar ---------- */
+  .mgame__top {
+    position: relative;
+    flex: none;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 7px;
+    border: 1px solid rgba(150, 170, 255, 0.16);
+    border-radius: 13px;
+    background: linear-gradient(135deg, rgba(20, 24, 48, 0.9), rgba(7, 9, 20, 0.94));
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+
+  .mgame__mark {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    font-family: var(--font-display);
+    font-size: 0.52rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: #041017;
+    background: linear-gradient(140deg, #bff8ff, var(--cyan) 50%, #8d6dff);
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.3);
+  }
+
+  .mgame__top-meta {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 1px;
+  }
+
+  .mgame__top-meta b {
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: 0.5rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mgame__top-meta span {
+    font-size: 0.38rem;
+    letter-spacing: 0.08em;
+    color: var(--muted-2);
+  }
+
+  .mgame__score {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 6px;
+    border: 1px solid rgba(0, 229, 255, 0.2);
+    border-radius: 7px;
+    background: rgba(0, 229, 255, 0.06);
+  }
+
+  .mgame__score span { font-size: 0.62rem; color: var(--cyan); }
+  .mgame__score b { font-family: var(--font-display); font-size: 0.5rem; }
+
+  .mgame__icon-btn {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(150, 170, 255, 0.16);
+    border-radius: 7px;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.035);
+  }
+
+  .mgame__icon-btn svg { width: 15px; height: 15px; }
+  .mgame__icon-btn:active { color: var(--cyan); border-color: rgba(0, 229, 255, 0.4); }
+  .mgame__icon-btn--exit { color: var(--red); }
+
+  .mgame__settings {
+    position: absolute;
+    top: 48px;
+    right: 8px;
+    z-index: 40;
+    width: 198px;
+    display: grid;
+    gap: 9px;
+    padding: 12px;
+    border: 1px solid rgba(150, 170, 255, 0.24);
+    border-radius: 13px;
+    background: rgba(10, 12, 27, 0.97);
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+  }
+
+  .mgame__settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.55rem;
+    color: var(--muted);
+  }
+
+  .mgame__settings-volume { display: grid; gap: 5px; font-size: 0.55rem; color: var(--muted); }
+  .mgame__settings-volume input { width: 100%; accent-color: var(--cyan); }
+  .mgame__settings-close {
+    justify-self: end;
+    padding: 4px 10px;
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    border-radius: 5px;
+    font-family: var(--font-display);
+    font-size: 0.42rem;
+    letter-spacing: 0.14em;
+    color: var(--cyan);
+  }
+
+  .mgame__room {
+    flex: none;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid rgba(136, 85, 255, 0.28);
+    border-radius: 8px;
+    background: rgba(136, 85, 255, 0.08);
+  }
+
+  .mgame__room span { font-family: var(--font-display); font-size: 0.38rem; letter-spacing: 0.16em; color: var(--muted-2); }
+  .mgame__room b { font-family: var(--font-display); font-size: 0.6rem; letter-spacing: 0.2em; color: var(--purple-soft); }
+  .mgame__room em { font-style: normal; font-size: 0.36rem; letter-spacing: 0.1em; color: var(--muted-2); }
+
+  /* ---------- Rival rail ---------- */
+  .mgame__rivals {
+    flex: none;
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .mgame__rivals::-webkit-scrollbar { display: none; }
+
+  .mgame__rival {
+    position: relative;
+    flex: 1 0 105px;
+    min-width: 0;
+    height: 58px;
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    align-items: center;
+    gap: 7px;
+    padding: 7px;
+    overflow: hidden;
+    border: 1px solid rgba(150, 170, 255, 0.14);
+    border-radius: 12px;
+    background: linear-gradient(140deg, rgba(22, 26, 52, 0.82), rgba(8, 10, 21, 0.9));
+  }
+
+  .mgame__rival.is-turn {
+    border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+    box-shadow: inset 0 0 18px color-mix(in srgb, var(--accent) 13%, transparent), 0 0 20px color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+
+  .mgame__rival.is-off { opacity: 0.48; }
+
+  .mgame__rival-avatar {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+    border-radius: 9px;
+    font-size: 0.78rem;
+    color: var(--text);
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+  }
+
+  .mgame__rival-info { min-width: 0; display: grid; gap: 1px; }
+
+  .mgame__rival-info b {
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: 0.48rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mgame__rival-info em {
+    font-style: normal;
+    font-size: 0.37rem;
+    color: var(--muted-2);
+    white-space: nowrap;
+  }
+
+  .mgame__catch {
+    position: absolute;
+    right: 5px;
+    bottom: 4px;
+    padding: 2px 5px;
+    border: 1px solid rgba(255, 77, 109, 0.45);
+    border-radius: 4px;
+    font-family: var(--font-display);
+    font-size: 0.33rem;
+    letter-spacing: 0.1em;
+    color: var(--red);
+    background: rgba(255, 77, 109, 0.12);
+  }
+
+  .mgame__rival-pulse {
+    position: absolute;
+    inset: 3px;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    pointer-events: none;
+    animation: mgameRivalPulse 1.4s ease-out infinite;
+  }
+
+  /* ---------- Play field ---------- */
+  .mgame__field {
+    position: relative;
+    flex: 1;
+    min-height: 210px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    overflow: hidden;
+    border: 1px solid rgba(150, 170, 255, 0.14);
+    border-radius: 18px;
+    background:
+      radial-gradient(58% 60% at 50% 48%, rgba(136, 85, 255, 0.14), transparent 72%),
+      linear-gradient(165deg, rgba(15, 18, 38, 0.76), rgba(5, 7, 17, 0.9));
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02), 0 18px 40px rgba(0, 0, 0, 0.25);
+  }
+
+  .mgame.is-your-turn .mgame__field {
+    border-color: rgba(0, 229, 255, 0.3);
+    box-shadow: inset 0 0 38px rgba(0, 229, 255, 0.05), 0 0 26px rgba(0, 229, 255, 0.06);
+  }
+
+  .mgame__field::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.18;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(150, 170, 255, 0.2) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(150, 170, 255, 0.2) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(circle at 50% 50%, black, transparent 72%);
+  }
+
+  .mgame__status { position: relative; z-index: 2; display: grid; justify-items: center; gap: 1px; }
+
+  .mgame__status-kicker {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-display);
+    font-size: 0.37rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--muted-2);
+  }
+
+  .mgame__status-kicker i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+  }
+
+  .mgame__status b {
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-align: center;
+  }
+
+  .mgame__status b.is-you {
+    color: var(--cyan);
+    text-shadow: 0 0 22px rgba(0, 229, 255, 0.4);
+  }
+
+  .mgame__piles { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 28px; }
+
+  .mgame__deck {
+    position: relative;
+    width: 88px;
+    height: 126px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .mgame__deck:disabled { cursor: default; opacity: 0.62; }
+
+  .mgame__deck-stack { position: absolute; inset: 0; display: block; }
+
+  .mgame__deck-stack i {
+    position: absolute;
+    top: 12px;
+    left: 10px;
+    width: 68px;
+    height: 94px;
+    border: 1px solid rgba(0, 229, 255, 0.35);
+    border-radius: 9px;
+    background:
+      repeating-linear-gradient(45deg, rgba(136, 85, 255, 0.14) 0 4px, transparent 4px 9px),
+      linear-gradient(145deg, #1d2048, #090b1c);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45), inset 0 0 0 3px rgba(255, 255, 255, 0.035);
+  }
+
+  .mgame__deck-stack i:nth-child(1) { transform: rotate(-8deg); }
+  .mgame__deck-stack i:nth-child(2) { transform: rotate(1deg); }
+  .mgame__deck-stack i:nth-child(3) { transform: rotate(9deg); }
+
+  .mgame__deck:not(:disabled):active .mgame__deck-stack { translate: 0 4px; }
+
+  .mgame__deck-count {
+    position: absolute;
+    right: 0;
+    bottom: 15px;
+    min-width: 24px;
+    padding: 2px 4px;
+    border: 1px solid rgba(0, 229, 255, 0.35);
+    border-radius: 5px;
+    font-family: var(--font-display);
+    font-size: 0.5rem;
+    color: var(--cyan);
+    background: rgba(6, 10, 22, 0.92);
+  }
+
+  .mgame__deck-label {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    translate: -50% 0;
+    font-family: var(--font-display);
+    font-size: 0.38rem;
+    letter-spacing: 0.2em;
+    color: var(--muted-2);
+  }
+
+  .mgame__discard-wrap { position: relative; width: 110px; height: 126px; display: grid; place-items: center; }
+  .mgame__discard { width: 100%; height: 100%; display: grid; place-items: center; filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.55)); }
+  .mgame__discard .pcard { --pcard-w: 100px; }
+
+  .mgame__color {
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 99px;
+    font-family: var(--font-display);
+    font-size: 0.36rem;
+    letter-spacing: 0.14em;
+    color: var(--text);
+    background: rgba(6, 8, 18, 0.94);
+    white-space: nowrap;
+  }
+
+  .mgame__color i { width: 7px; height: 7px; border-radius: 50%; background: var(--purple); box-shadow: 0 0 9px currentColor; }
+  .mgame__color[data-color="red"] i { background: var(--red); }
+  .mgame__color[data-color="blue"] i { background: var(--blue); }
+  .mgame__color[data-color="green"] i { background: var(--green); }
+  .mgame__color[data-color="yellow"] i { background: var(--amber); }
+  .mgame__color[data-color="wild"] i { background: linear-gradient(135deg, var(--red), var(--cyan), var(--magenta)); }
+
+  .mgame__field-chips { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+
+  .mgame__chip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 7px;
+    border: 1px solid rgba(150, 170, 255, 0.16);
+    border-radius: 99px;
+    font-family: var(--font-display);
+    font-size: 0.36rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    background: rgba(8, 10, 22, 0.75);
+  }
+
+  .mgame__chip b { font-size: 0.6rem; color: var(--cyan); }
+  .mgame__chip--dir.is-reverse b { color: var(--amber); }
+
+  .mgame__chip--timer svg { width: 14px; height: 14px; rotate: -90deg; }
+  .mgame__chip--timer.is-urgent { border-color: rgba(255, 77, 109, 0.5); color: var(--red); }
+  .mgame__chip--timer.is-urgent .mgame__timer-bar { stroke: var(--red); }
+
+  .mgame__timer-track { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 4; }
+  .mgame__timer-bar { fill: none; stroke: var(--cyan); stroke-width: 4; stroke-linecap: round; transition: stroke-dasharray 0.25s linear; }
+
+  .mgame__challenge {
+    position: absolute;
+    z-index: 6;
+    right: 9px;
+    bottom: 9px;
+    left: 9px;
+    display: grid;
+    gap: 7px;
+    padding: 9px;
+    border: 1px solid rgba(0, 229, 255, 0.32);
+    border-radius: 11px;
+    background: rgba(10, 14, 30, 0.96);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+  }
+
+  .mgame__challenge > div:first-child { display: grid; gap: 1px; }
+  .mgame__challenge strong { font-family: var(--font-display); font-size: 0.52rem; letter-spacing: 0.12em; color: var(--cyan); }
+  .mgame__challenge span { font-size: 0.44rem; color: var(--muted); }
+  .mgame__challenge-actions { display: flex; gap: 7px; }
+  .mgame__challenge-actions .btn { flex: 1; min-height: 32px; }
+
+  .mgame__feed {
+    position: absolute;
+    top: 7px;
+    right: 8px;
+    max-width: 46%;
+    overflow: hidden;
+    font-size: 0.36rem;
+    line-height: 1.4;
+    color: var(--muted-2);
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ---------- Command deck ---------- */
+  .mgame__actions { flex: none; display: grid; gap: 5px; }
+
+  .mgame__action-row { display: flex; gap: 8px; }
+
+  .mgame__action {
+    flex: 1;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 13px;
+    font-family: var(--font-display);
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.04);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mgame__action:disabled { opacity: 0.4; filter: saturate(0.5); box-shadow: none; }
+
+  .mgame__action--draw {
+    color: #04131a;
+    border-color: transparent;
+    background: linear-gradient(140deg, #c3f8ff, var(--cyan) 52%, #8d6dff);
+    box-shadow: 0 10px 26px rgba(0, 229, 255, 0.24);
+  }
+
+  .mgame__action--cyan {
+    color: #04131a;
+    border-color: transparent;
+    background: linear-gradient(140deg, #c3f8ff, var(--cyan));
+    box-shadow: 0 10px 22px rgba(0, 229, 255, 0.2);
+  }
+
+  .mgame__action--ghost {
+    color: var(--text);
+    border-color: rgba(150, 170, 255, 0.28);
+    background: linear-gradient(140deg, rgba(30, 34, 64, 0.9), rgba(14, 16, 34, 0.9));
+  }
+
+  .mgame__action--uno {
+    flex: 0 0 88px;
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.16);
+    background: linear-gradient(145deg, #ff4d6d, var(--magenta));
+    box-shadow: 0 10px 22px rgba(255, 43, 214, 0.22);
+  }
+
+  .mgame__action--uno.is-live { animation: mgamePulse 1.3s ease-out infinite; }
+  .mgame__action-icon { font-size: 0.9rem; line-height: 1; }
+
+  .mgame__hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 16px;
+    margin: 0;
+    overflow: hidden;
+    font-size: 0.45rem;
+    color: var(--muted-2);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mgame__hint i {
+    flex: none;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+  }
+
+  /* ---------- Hand ---------- */
+  .mgame__hand {
+    flex: none;
+    height: 178px;
+    overflow: hidden;
+    border: 1px solid rgba(150, 170, 255, 0.16);
+    border-radius: 15px;
+    background: linear-gradient(180deg, rgba(24, 28, 56, 0.72), rgba(6, 8, 18, 0.92));
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+  }
+
+  .mgame__hand .hand { height: 100%; gap: 0; }
+  .mgame__hand .hand__bar { min-height: 22px; padding: 0 9px; }
+  .mgame__hand .hand__title { font-size: 0.4rem; }
+  .mgame__hand .hand__title b { font-size: 0.46rem; }
+  .mgame__hand .hand__tools { gap: 7px; }
+  .mgame__hand .hand__drawn-note { font-size: 0.38rem; }
+  .mgame__hand .hand__tools .btn { min-height: 22px; padding: 0 7px; font-size: 0.38rem; }
+  .mgame__hand .hand__tools .icon { width: 11px; height: 11px; }
+  .mgame__hand .hand__rail { padding: 12px 8px 4px; }
+  .mgame__hand .hand__cards { min-height: 128px; justify-content: flex-start; padding-left: 10px; }
+  .mgame__hand .hand__slot { rotate: calc((var(--i, 0) - var(--mid, 0)) * 1.7deg); }
+  .mgame__hand .hand__cards .pcard { --pcard-w: 78px; }
+  .mgame__hand .hand__cards .pcard.is-playable::after { border-color: rgba(0, 229, 255, 0.68); box-shadow: 0 0 18px rgba(0, 229, 255, 0.32), inset 0 0 12px rgba(0, 229, 255, 0.12); }
+
+  /* ---------- Floaters ---------- */
+  .mgame__toast {
+    position: absolute;
+    z-index: 60;
+    top: 50%;
+    right: 12px;
+    left: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    translate: 0 -50%;
+    border: 1px solid rgba(255, 77, 109, 0.45);
+    border-radius: 12px;
+    font-size: 0.58rem;
+    color: var(--text);
+    background: rgba(42, 10, 26, 0.96);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  }
+
+  .mgame__toast button { color: var(--muted); font-size: 0.7rem; }
+
+  .mgame__reconnect {
+    position: absolute;
+    z-index: 55;
+    top: 82px;
+    left: 50%;
+    translate: -50% 0;
+    padding: 6px 12px;
+    border: 1px solid rgba(255, 200, 87, 0.35);
+    border-radius: 99px;
+    font-family: var(--font-display);
+    font-size: 0.42rem;
+    letter-spacing: 0.14em;
+    color: var(--amber);
+    background: rgba(10, 12, 24, 0.94);
+  }
+
+  .mgame__fx {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 4px;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 42%, rgba(5, 6, 15, 0.35), rgba(5, 6, 15, 0.72));
+  }
+
+  .mgame__fx b {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    color: var(--cyan);
+    text-shadow: 0 0 28px rgba(0, 229, 255, 0.65), 0 0 70px rgba(136, 85, 255, 0.4);
+  }
+
+  .mgame__fx span { font-size: 0.5rem; letter-spacing: 0.14em; color: var(--muted); }
+
+}
+
+@media (max-width: 380px) {
+  .mgame { gap: 6px; padding-inline: 9px; }
+  .mgame__hand { height: 168px; }
+  .mgame__hand .hand__cards .pcard { --pcard-w: 74px; }
+  .mgame__action { min-height: 44px; font-size: 0.54rem; }
+  .mgame__action--uno { flex-basis: 78px; }
+}

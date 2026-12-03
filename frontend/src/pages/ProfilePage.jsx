@@ -130,6 +130,7 @@ export default function ProfilePage() {
                 transition={{ duration: 0.5 }}
               >
                 <div className="player-card__glow" data-color={color} aria-hidden="true" />
+                <span className="player-card__tag">PLAYER DOSSIER</span>
                 <span className="player-card__tier">{stats.tier}</span>
                 <div className="player-card__avatar" data-color={color}>
                   <span>{avatar}</span>

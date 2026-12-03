@@ -117,15 +117,15 @@ export default function FeaturesSection() {
           </FeatureShell>
 
           <FeatureShell className="feature--secure" delay={0.2}>
-            <span className="feature__kicker">SECURE BY DESIGN</span>
-            <h3 className="feature__title font-display">YOUR STATS.<br />LOCKED IN.</h3>
-            <p className="feature__copy">Encrypted auth, protected profiles and server-verified match history.</p>
+            <span className="feature__kicker">PRIVATE BY DESIGN</span>
+            <h3 className="feature__title font-display">YOUR STATS.<br />ON YOUR DEVICE.</h3>
+            <p className="feature__copy">Local-first profiles, hidden opponent hands and moves verified by the arena server.</p>
             <div className="secure-viz" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                 <path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3Z" />
                 <path d="m9 12 2 2 4-4" />
               </svg>
-              <span>JWT + RLS</span>
+              <span>LOCAL + SERVER</span>
             </div>
           </FeatureShell>
         </div>

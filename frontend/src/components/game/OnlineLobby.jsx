@@ -74,6 +74,13 @@ export default function OnlineLobby({
             <b className="font-display">{room.code}</b>
             <em>{copied ? 'COPIED ✓' : 'CLICK TO COPY'}</em>
           </button>
+
+          <div className="lobby__meta">
+            <span>{room.settings.maxPlayers} SEATS</span>
+            <span>{room.settings.turnTimer}S TURN CLOCK</span>
+            <span>TARGET {room.settings.targetScore}</span>
+            <span>{humans.length} HUMAN{humans.length === 1 ? '' : 'S'}</span>
+          </div>
         </motion.section>
 
         <section className="lobby__grid">

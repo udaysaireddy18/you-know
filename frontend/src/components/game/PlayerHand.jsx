@@ -4,11 +4,12 @@ import PlayingCard from './PlayingCard';
 import { sortHand } from '../../../../shared/constants.js';
 
 function overlapFor(count) {
-  if (count > 16) return -62;
-  if (count > 13) return -54;
-  if (count > 10) return -44;
-  if (count > 7) return -30;
-  return -14;
+  if (count > 16) return -64;
+  if (count > 13) return -60;
+  if (count > 10) return -56;
+  if (count > 8) return -52;
+  if (count > 7) return -46;
+  return -36;
 }
 
 export default function PlayerHand({
@@ -69,7 +70,7 @@ export default function PlayerHand({
                   animate={{ opacity: 1, y: 0, rotate: 0 }}
                   exit={{ opacity: 0, y: -60, scale: 0.8 }}
                   transition={{ delay: Math.min(index * 0.035, 0.4), type: 'spring', stiffness: 260, damping: 26 }}
-                  style={{ zIndex: index }}
+                  style={{ zIndex: index, '--i': index, '--n': cards.length, '--mid': (cards.length - 1) / 2 }}
                 >
                   <PlayingCard
                     as="button"

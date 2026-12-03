@@ -40,6 +40,8 @@ function HeroCards() {
       transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
       style={{ perspective: 1200 }}
     >
+      <div className="hero-stage__grid" aria-hidden="true" />
+      <div className="hero-stage__scan" aria-hidden="true" />
       <div className="hero-stage__halo" />
       <div className="hero-stage__orbit hero-stage__orbit--a" />
       <div className="hero-stage__orbit hero-stage__orbit--b" />
@@ -99,6 +101,17 @@ function HeroCards() {
         <span className="hero-chip__dot" style={{ background: '#38ffb0' }} />
         UNO <b>!</b>
       </motion.div>
+
+      <div className="hero-stage__hud" aria-hidden="true">
+        <div className="hero-stage__hud-head">
+          <span className="live-dot" />
+          LIVE MATCH · 04
+        </div>
+        <div className="hero-stage__hud-row"><span>TURN</span><b>NOVA</b></div>
+        <div className="hero-stage__hud-row"><span>TOP CARD</span><b className="is-cyan">WILD +4</b></div>
+        <div className="hero-stage__hud-row"><span>SPECTATORS</span><b>2,418</b></div>
+        <div className="hero-stage__hud-bar"><i /></div>
+      </div>
     </motion.div>
   );
 }
@@ -108,8 +121,11 @@ export default function Hero() {
     <section className="hero" id="top">
       <div className="container hero__grid">
         <motion.div className="hero__copy" variants={container} initial="hidden" animate="show">
-          <motion.div variants={item} className="eyebrow">
-            The next-gen card arena
+          <motion.div variants={item} className="hero__hud">
+            <span className="hero__hud-item"><span className="live-dot" /> ARENA LIVE</span>
+            <span className="hero__hud-item">MODE <b>4P CLASSIC</b></span>
+            <span className="hero__hud-item">DECK <b>108</b></span>
+            <span className="hero__hud-item">SEASON <b>01</b></span>
           </motion.div>
 
           <motion.h1 variants={item} className="hero__title" aria-label="Think. Play. Dominate.">

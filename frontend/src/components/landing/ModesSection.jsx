@@ -82,6 +82,7 @@ export default function ModesSection() {
             <motion.article
               key={mode.id}
               className={`mode-card mode-card--${mode.accent}`}
+              data-index={String(i + 1).padStart(2, '0')}
               custom={i}
               variants={cardVariants}
               initial="hidden"

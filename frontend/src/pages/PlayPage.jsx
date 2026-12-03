@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import SiteHeader from '../components/layout/SiteHeader';
 import Footer from '../components/layout/Footer';
@@ -16,6 +16,7 @@ const MODES = [
     label: 'Single player',
     tag: 'SOLO',
     copy: 'Face three AI rivals with distinct personalities. Learn the deck, then climb difficulty.',
+    meta: ['3 AI rivals', '3 difficulties', 'Classic 108'],
     icon: (
       <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <circle cx="16" cy="11" r="4.6" />
@@ -29,6 +30,7 @@ const MODES = [
     label: 'Online match',
     tag: 'LIVE',
     copy: 'Private rooms, real opponents, server-validated moves and reconnect protection.',
+    meta: ['Private code', 'Live sync', 'Server checked'],
     icon: (
       <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <circle cx="16" cy="16" r="11" />
@@ -41,6 +43,7 @@ const MODES = [
     label: 'Local table',
     tag: 'PASS & PLAY',
     copy: 'Two to four players, one device. A privacy curtain keeps every hand secret.',
+    meta: ['2–4 players', 'Pass device', 'Privacy screen'],
     icon: (
       <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M10 6v18M16 6v18M22 6v18" />
@@ -91,8 +94,11 @@ export default function PlayPage() {
   const navigate = useNavigate();
   const { profile } = useAuth();
   const { playSound } = useSound();
-  const [mode, setMode] = useState('single');
-  const [tab, setTab] = useState('single');
+  const [searchParams] = useSearchParams();
+  const requestedMode = searchParams.get('mode');
+  const initialMode = ['single', 'online', 'local'].includes(requestedMode) ? requestedMode : 'single';
+  const [mode, setMode] = useState(initialMode);
+  const [tab, setTab] = useState(initialMode);
 
   const [name, setName] = useState(profile?.username || 'Player');
   const [difficulty, setDifficulty] = useState('medium');
@@ -244,9 +250,13 @@ export default function PlayPage() {
               aria-pressed={mode === m.id}
             >
               <span className="modecard__tag">{m.tag}</span>
+              <span className="modecard__index font-display" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <span className="modecard__icon">{m.icon}</span>
               <span className="modecard__label font-display">{m.label}</span>
               <span className="modecard__copy">{m.copy}</span>
+              <span className="modecard__meta">
+                {m.meta.map((tag) => <span key={tag}>{tag}</span>)}
+              </span>
               <span className="modecard__cta">
                 {mode === m.id ? 'Selected' : 'Configure'}
                 <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -257,8 +267,8 @@ export default function PlayPage() {
           ))}
         </section>
 
-        <section className="setup glass" aria-label={`${mode} setup`}>
-          <div className="setup__aside">
+        <section className="setup glass" aria-label={`${mode} setup`} data-mode={mode}>
+          <div className="setup__aside" data-mode={mode}>
             <span className="eyebrow">{mode === 'single' ? 'Solo arena' : mode === 'online' ? 'Private room' : 'Shared table'}</span>
             <h2 className="setup__title font-display">
               {mode === 'single' ? 'TRAIN AGAINST THE MACHINE.' : mode === 'online' ? 'OPEN A PRIVATE ROOM.' : 'ONE DEVICE. FOUR RIVALS.'}
@@ -288,6 +298,12 @@ export default function PlayPage() {
           </div>
 
           <div className="setup__form">
+            <div className="setup__console">
+              <span className="setup__console-dot" aria-hidden="true" />
+              MATCH CONFIG
+              <b>{MODES.find((m) => m.id === mode)?.label}</b>
+              <span className="setup__console-mode">ARENA READY</span>
+            </div>
             <div className="setup__tabs" role="tablist" aria-label="Mode tabs">
               {MODES.map((m) => (
                 <button

@@ -7,6 +7,9 @@ import './styles/cards.css';
 import './styles/landing.css';
 import './styles/pages.css';
 import './styles/game.css';
+import './styles/hud.css';
+import './styles/mobile-app.css';
+import './styles/mobile-game.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
