@@ -15,7 +15,11 @@ import {
 } from '../../../shared/game-engine.js';
 import { chooseAIMove, shouldChallengeWild4 } from '../../../shared/ai.js';
 
-const AI_DELAY = { easy: 1150, medium: 900, hard: 700 };
+// Keep the table moving. Bots should feel decisive, not like they are
+// waiting on a slow network. Difficulty still changes move quality, not pace.
+const AI_DELAY = { easy: 620, medium: 470, hard: 340 };
+const CHALLENGE_DELAY = 650;
+const UNO_CATCH_DELAY = 1000;
 
 function viewerFor(state, mode) {
   if (mode === 'local') {
@@ -218,7 +222,7 @@ export default function useLocalGame({ setup, onEvent, onFinish }) {
           sync();
         }
       } catch { /* window already closed */ }
-    }, 1500);
+    }, CHALLENGE_DELAY);
     return () => clearTimeout(timer);
   }, [tick, view?.challengeWindow?.byId, sync]);
 
@@ -239,7 +243,7 @@ export default function useLocalGame({ setup, onEvent, onFinish }) {
         catchUno(live, bot.id, vulnerable.id);
         sync({ fx: { type: 'uno_penalty', text: `${bot.name} catches ${vulnerable.name} without UNO!` } });
       } catch { /* vulnerability expired */ }
-    }, 1900);
+    }, UNO_CATCH_DELAY);
     return () => clearTimeout(timer);
   }, [tick, view?.unoVulnerable, sync]);
 

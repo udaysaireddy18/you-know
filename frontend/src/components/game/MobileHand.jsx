@@ -55,10 +55,7 @@ export default function MobileHand({
           <span className="mhand__dot" />
           <span>YOUR HAND</span>
           <b>{hand.length}</b>
-          {canAct && playableIds.length > 0 && (
-            <em>{playableIds.length} PLAYABLE</em>
-          )}
-          {hasDrawn && <em className="mhand__drawn-note">DRAWN CARD IN HAND</em>}
+          {hasDrawn && <em className="mhand__drawn-note">DRAWN</em>}
         </div>
         <button
           type="button"
@@ -90,14 +87,13 @@ export default function MobileHand({
                   key={card.id}
                   layout
                   className={`mhand__slot ${isDrawn ? 'is-drawn' : ''} ${playable ? 'is-playable' : ''}`}
-                  initial={{ opacity: 0, y: 72, rotate: 10, scale: 0.9 }}
-                  animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -62, rotate: -8, scale: 0.82 }}
+                  initial={{ opacity: 0, y: 26, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -24, scale: 0.94 }}
                   transition={{
-                    delay: Math.min(index * 0.035, 0.32),
-                    type: 'spring',
-                    stiffness: 280,
-                    damping: 25,
+                    duration: 0.24,
+                    delay: Math.min(index * 0.018, 0.12),
+                    ease: [0.22, 1, 0.36, 1],
                   }}
                   style={{
                     zIndex: playable ? 200 + index : index,

@@ -96,20 +96,6 @@ function GearIcon() {
   );
 }
 
-function SoundIcon({ muted }) {
-  return muted ? (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M11 5 6 9H3v6h3l5 4V5Z" />
-      <path d="m22 9-6 6M16 9l6 6" />
-    </svg>
-  ) : (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M11 5 6 9H3v6h3l5 4V5Z" />
-      <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
-    </svg>
-  );
-}
-
 function ExitIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -169,7 +155,6 @@ export default function MobileGameTable({
   const { hapticsOn, toggleHaptics, buzz } = useHaptics();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [booting, setBooting] = useState(true);
   const [banner, setBanner] = useState(null);
   const [drawPulse, setDrawPulse] = useState(0);
   const previousTurn = useRef(null);
@@ -178,13 +163,18 @@ export default function MobileGameTable({
   const selfIndex = Math.max(0, players.findIndex((player) => player.id === selfId));
   const self = players[selfIndex];
   const turnPlayer = players.find((player) => player.id === view?.turnPlayerId);
+  const turnIndex = players.findIndex((player) => player.id === view?.turnPlayerId);
+  const direction = view?.direction === -1 ? -1 : 1;
+  const nextPlayer = turnIndex >= 0 && players.length
+    ? players[(turnIndex + direction + players.length) % players.length]
+    : null;
   const rivals = useMemo(() => {
     if (!players.length) return [];
     const order = SEAT_ORDER[players.length] || [];
-    return order.map((offset) => ({
-      player: players[(selfIndex + offset + 1) % players.length],
-      offset,
-    }));
+    return order.map((offset) => {
+      const index = (selfIndex + offset + 1) % players.length;
+      return { player: players[index], offset, index };
+    });
   }, [players, selfIndex]);
 
   const isYourTurn = Boolean(selfMeta?.isTurn) && view?.status === 'playing';
@@ -205,7 +195,9 @@ export default function MobileGameTable({
     if (canPass && !drawnPlayable) return 'Card kept. Pass the turn to continue.';
     if (canPass && drawnPlayable) return 'Play the drawn card, or keep it and pass.';
     if (selfMeta?.canDraw && isYourTurn) return 'Match the colour or number — or draw.';
-    if (!isYourTurn) return `${turnPlayer?.name || 'Rival'} is on the clock.`;
+    if (!isYourTurn) {
+      return `${turnPlayer?.name || 'Rival'} is playing${nextPlayer ? ` · ${nextPlayer.name} is next` : ''}.`;
+    }
     return 'Tap a glowing card to play it.';
   })();
 
@@ -223,13 +215,8 @@ export default function MobileGameTable({
 
   const discardFromRival = Boolean(fx?.playerId && fx.playerId !== selfId);
   const discardOrigin = discardFromRival
-    ? { x: rivals.length > 1 ? -84 : 0, y: -150, rotate: -18 }
-    : { x: 0, y: 178, rotate: 12 };
-
-  useEffect(() => {
-    const timer = setTimeout(() => setBooting(false), 1100);
-    return () => clearTimeout(timer);
-  }, []);
+    ? { x: rivals.length > 1 ? -40 : 0, y: -56, rotate: -10 }
+    : { x: 0, y: 64, rotate: 8 };
 
   useEffect(() => {
     const turnId = view?.turnPlayerId;
@@ -242,13 +229,19 @@ export default function MobileGameTable({
     previousTurn.current = turnId;
     const player = players.find((entry) => entry.id === turnId);
     const yours = turnId === selfId;
+    // Rival turns are already obvious from the seat rail. Only announce your
+    // own turn so the table doesn't flash a banner between every action.
+    if (!yours) {
+      setBanner(null);
+      return undefined;
+    }
     setBanner({
       id: `${turnId}_${Date.now()}`,
       name: player?.name || 'Rival',
       yours,
     });
-    buzz(yours ? [12, 36, 22] : 8);
-    const timer = setTimeout(() => setBanner(null), 1250);
+    buzz(yours ? [10, 22, 14] : 6);
+    const timer = setTimeout(() => setBanner(null), 750);
     return () => clearTimeout(timer);
   }, [view?.turnPlayerId, view?.status, selfId, players, buzz]);
 
@@ -345,34 +338,38 @@ export default function MobileGameTable({
         <button type="button" className="mgame__icon-btn" onClick={openSettings} aria-label="Table settings" aria-expanded={settingsOpen}>
           <GearIcon />
         </button>
-        <button type="button" className="mgame__icon-btn" onClick={() => { buzz(6); toggleSound(); }} aria-label={soundOn ? 'Mute sound' : 'Enable sound'}>
-          <SoundIcon muted={!soundOn} />
-        </button>
         <button type="button" className="mgame__icon-btn mgame__icon-btn--exit" onClick={onLeave} aria-label="Leave table">
           <ExitIcon />
         </button>
       </header>
 
       <section className="mgame__rivals" aria-label="Opponents">
-        {rivals.map(({ player, offset }) => {
+        {rivals.map(({ player, offset, index }) => {
           const isTurn = view?.turnPlayerId === player.id && view?.status === 'playing';
+          const isNext = !isTurn && nextPlayer?.id === player.id && view?.status === 'playing';
           const vulnerable = view?.unoVulnerable === player.id;
+          const status = vulnerable ? 'NO UNO!'
+            : isTurn ? (player.isAI ? 'THINKING…' : 'ON THE CLOCK')
+              : isNext ? 'NEXT UP'
+                : player.handCount <= 2 ? 'UNO!'
+                  : `${player.score ?? 0} PTS`;
           return (
             <motion.div
               key={player.id}
-              className={`mgame__rival ${isTurn ? 'is-turn' : ''} ${vulnerable ? 'is-vulnerable' : ''} ${player.connected === false ? 'is-off' : ''}`}
+              className={`mgame__rival ${isTurn ? 'is-turn' : ''} ${isNext ? 'is-next' : ''} ${vulnerable ? 'is-vulnerable' : ''} ${player.connected === false ? 'is-off' : ''}`}
               style={{ '--accent': `var(--${player.color || 'purple'})` }}
-              initial={{ opacity: 0, y: -14 }}
+              initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.08 + offset * 0.06, type: 'spring', stiffness: 240, damping: 22 }}
+              transition={{ duration: 0.3, delay: offset * 0.03 }}
             >
+              <span className="mgame__rival-seat">{String(index + 1).padStart(2, '0')}</span>
               <span className="mgame__rival-avatar">
                 {player.avatar || '✦'}
                 <b className="mgame__rival-count">{player.handCount}</b>
               </span>
               <span className="mgame__rival-info">
                 <b>{player.name}</b>
-                <em>{isTurn ? 'THINKING…' : `${player.score ?? 0} PTS`}</em>
+                <em className={isNext || vulnerable || player.handCount <= 2 ? 'is-alert' : ''}>{status}</em>
               </span>
               {vulnerable && (
                 <button type="button" className="mgame__catch" onClick={() => { buzz(10); onCatchUno?.(player.id); }}>CATCH</button>
@@ -390,33 +387,35 @@ export default function MobileGameTable({
 
       <motion.main
         className="mgame__field"
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.12, type: 'spring', stiffness: 220, damping: 24 }}
+        transition={{ duration: 0.32, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
       >
         <span className="mgame__field-aura" aria-hidden="true" />
         <span className="mgame__field-ring" aria-hidden="true" />
 
         <div className="mgame__status">
           <span className="mgame__status-kicker">
-            <i /> {view?.status === 'playing' ? (isYourTurn ? 'YOUR TURN' : 'LIVE TABLE') : 'ROUND OVER'}
+            <i /> {view?.status === 'playing'
+              ? `ROUND ${view?.roundNumber ?? 1} · TURN ${view?.turnCount ?? 0}`
+              : 'ROUND OVER'}
           </span>
           <b className={isYourTurn ? 'is-you' : ''}>
             {view?.status === 'playing'
-              ? (isYourTurn ? 'YOUR MOVE' : `${turnPlayer?.name || 'RIVAL'}'S TURN`)
+              ? (isYourTurn ? 'YOUR MOVE' : `${(turnPlayer?.name || 'Rival').toUpperCase()}'S TURN`)
               : 'ROUND COMPLETE'}
           </b>
         </div>
 
         <AnimatePresence>
-          {banner && (
+          {banner && isYourTurn && (
             <motion.div
               key={banner.id}
               className={`mgame__turnbanner ${banner.yours ? 'is-you' : ''}`}
-              initial={{ opacity: 0, scaleX: 0.72 }}
-              animate={{ opacity: 1, scaleX: 1 }}
-              exit={{ opacity: 0, scaleX: 1.08 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               aria-hidden="true"
             >
               <span className="mgame__turnbanner-line" />
@@ -455,10 +454,10 @@ export default function MobileGameTable({
                 <motion.div
                   key={view.lastCard.id}
                   className="mgame__discard"
-                  initial={{ opacity: 0, scale: 0.62, ...discardOrigin }}
+                  initial={{ opacity: 0, scale: 0.8, ...discardOrigin }}
                   animate={{ opacity: 1, scale: 1, x: 0, y: 0, rotate: 2.5 }}
-                  exit={{ opacity: 0, scale: 0.78, rotate: -12 }}
-                  transition={{ type: 'spring', stiffness: 230, damping: 20 }}
+                  exit={{ opacity: 0, scale: 0.9, rotate: -6 }}
+                  transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <PlayingCard color={view.lastCard.color} value={view.lastCard.value} size="lg" />
                 </motion.div>
@@ -486,7 +485,7 @@ export default function MobileGameTable({
               {clock.remaining}s
             </span>
           )}
-          <span className="mgame__chip mgame__chip--deck">{view?.deckCount ?? 0} IN DECK</span>
+
         </div>
 
         <div className="mgame__ticker" aria-live="polite">
@@ -557,9 +556,9 @@ export default function MobileGameTable({
 
       <motion.div
         className="mgame__hand"
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.18, type: 'spring', stiffness: 220, damping: 25 }}
+        transition={{ duration: 0.3, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
       >
         <MobileHand
           hand={hand}
@@ -604,28 +603,6 @@ export default function MobileGameTable({
               <b>{fxLabel}</b>
               <span>{fx.text || ''}</span>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {booting && (
-          <motion.div
-            className="mgame__boot"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 1.04 }}
-            transition={{ duration: 0.35 }}
-            aria-hidden="true"
-          >
-            <div className="mgame__boot-fan">
-              {[0, 1, 2, 3, 4].map((card) => (
-                <span key={card} className="mgame__boot-card" style={{ '--n': card }} />
-              ))}
-            </div>
-            <span className="mgame__boot-mark">YK</span>
-            <b>YOU KNOW</b>
-            <em>SHUFFLING THE DECK</em>
-            <span className="mgame__boot-bar"><i /></span>
           </motion.div>
         )}
       </AnimatePresence>
