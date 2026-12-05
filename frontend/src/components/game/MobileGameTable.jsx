@@ -393,6 +393,13 @@ export default function MobileGameTable({
       >
         <span className="mgame__field-aura" aria-hidden="true" />
         <span className="mgame__field-ring" aria-hidden="true" />
+        <span className={`mgame__veil ${isYourTurn ? 'is-you' : ''}`} aria-hidden="true">
+          {view?.status !== 'playing'
+            ? 'ROUND OVER'
+            : isYourTurn
+              ? 'YOUR MOVE'
+              : `${(turnPlayer?.name || 'RIVAL').toUpperCase()}'S TURN`}
+        </span>
 
         <div className="mgame__status">
           <span className="mgame__status-kicker">

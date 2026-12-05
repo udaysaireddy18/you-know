@@ -1,63 +1,64 @@
 /* =========================================================
    YOU KNOW — phone game table
-   A touch-first arena: living table, animated turn callouts,
-   real card backs, tactile actions and a thumb-sized hand.
+   "Aurora Arena": deep-space glass, flowing light ribbons,
+   orbiting arena rings, capsule HUD and a floating card hand.
    ========================================================= */
 
-@keyframes mgameGlowDrift {
-  0%, 100% { transform: translate3d(-2%, -1%, 0) scale(1); }
-  50% { transform: translate3d(3%, 2%, 0) scale(1.08); }
+@keyframes yaAurora {
+  0% { transform: translate3d(-2%, -1%, 0) scale(1) rotate(-1deg); }
+  50% { transform: translate3d(2.5%, 2%, 0) scale(1.07) rotate(1.2deg); }
+  100% { transform: translate3d(-1%, 2.5%, 0) scale(1.02) rotate(-0.6deg); }
 }
 
-@keyframes mgameGridDrift {
-  from { background-position: 0 0, 0 0; }
-  to { background-position: 30px 30px, 30px 30px; }
+@keyframes yaStarDrift {
+  from { background-position: 0 0; }
+  to { background-position: 24px 24px; }
 }
 
-@keyframes mgameScan {
-  0% { transform: translateY(-120%); opacity: 0; }
-  18% { opacity: 0.2; }
-  82% { opacity: 0.2; }
-  100% { transform: translateY(120vh); opacity: 0; }
+@keyframes yaSheen {
+  0% { background-position: 130% 0; opacity: 0; }
+  22% { opacity: 0.7; }
+  62% { opacity: 0.7; }
+  100% { background-position: -30% 0; opacity: 0; }
 }
 
-@keyframes mgameBreathe {
-  0%, 100% { opacity: 0.45; transform: scale(0.985); }
-  50% { opacity: 0.8; transform: scale(1.015); }
+@keyframes yaBreathe {
+  0%, 100% { opacity: 0.55; transform: scale(0.96); }
+  50% { opacity: 0.9; transform: scale(1.05); }
 }
 
-@keyframes mgameSpin {
+@keyframes yaSpin {
   to { transform: rotate(360deg); }
 }
 
-@keyframes mgameRivalPulse {
-  0%, 100% { opacity: 0.4; transform: scale(0.94); }
-  50% { opacity: 0; transform: scale(1.18); }
+@keyframes yaRivalPing {
+  0% { opacity: 0.55; transform: scale(0.97); }
+  70%, 100% { opacity: 0; transform: scale(1.12); }
 }
 
-@keyframes mgameDeckBreathe {
-  0%, 100% { box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5), 0 0 0 0 rgba(0, 229, 255, 0.22); }
-  50% { box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5), 0 0 26px 3px rgba(0, 229, 255, 0.2); }
+@keyframes yaDeckBreathe {
+  0%, 100% { box-shadow: 0 18px 34px rgba(0, 0, 0, 0.55), 0 0 0 0 color-mix(in srgb, var(--table-accent) 24%, transparent); }
+  50% { box-shadow: 0 18px 34px rgba(0, 0, 0, 0.55), 0 0 30px 4px color-mix(in srgb, var(--table-accent) 22%, transparent); }
 }
 
-@keyframes mgameDeckBurst {
-  0% { opacity: 0.9; transform: scale(0.6); }
-  100% { opacity: 0; transform: scale(1.7); }
+@keyframes yaDeckBurst {
+  0% { opacity: 0.85; transform: scale(0.62); }
+  100% { opacity: 0; transform: scale(1.65); }
 }
 
-@keyframes mgameCardGlow {
-  0%, 100% { box-shadow: 0 12px 22px rgba(0, 0, 0, 0.46), 0 0 0 1px rgba(0, 229, 255, 0.34); }
-  50% { box-shadow: 0 12px 22px rgba(0, 0, 0, 0.46), 0 0 0 1px rgba(0, 229, 255, 0.68), 0 0 18px rgba(0, 229, 255, 0.2); }
+@keyframes yaCardReady {
+  0%, 100% { box-shadow: 0 16px 26px rgba(0, 0, 0, 0.5), 0 0 0 1px color-mix(in srgb, var(--table-accent) 40%, transparent); }
+  50% { box-shadow: 0 16px 26px rgba(0, 0, 0, 0.5), 0 0 0 1.5px color-mix(in srgb, var(--table-accent) 75%, transparent), 0 0 24px color-mix(in srgb, var(--table-accent) 26%, transparent); }
 }
 
-@keyframes mgameUnoPulse {
-  0%, 100% { box-shadow: 0 10px 24px rgba(255, 43, 214, 0.2), 0 0 0 0 rgba(255, 77, 109, 0.4); }
-  50% { box-shadow: 0 10px 24px rgba(255, 43, 214, 0.36), 0 0 0 8px rgba(255, 77, 109, 0); }
+@keyframes yaUnoPulse {
+  0%, 100% { box-shadow: 0 12px 28px -10px rgba(255, 43, 214, 0.55), 0 0 0 0 rgba(255, 77, 109, 0.42); }
+  50% { box-shadow: 0 12px 28px -10px rgba(255, 43, 214, 0.7), 0 0 0 9px rgba(255, 77, 109, 0); }
 }
 
-@keyframes mgameFxRing {
-  0% { opacity: 0.8; transform: scale(0.45); }
-  100% { opacity: 0; transform: scale(1.55); }
+@keyframes yaFxRing {
+  0% { opacity: 0.75; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(1.5); }
 }
 
 @media (max-width: 720px) {
@@ -65,20 +66,25 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
     height: 100dvh;
-    padding: max(6px, env(safe-area-inset-top)) 10px calc(6px + env(safe-area-inset-bottom));
+    padding: max(8px, env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
     overflow: hidden;
     color: var(--text);
     font-family: var(--font-body);
-    background: #04050d;
+    background:
+      radial-gradient(125% 72% at 50% -8%, #16122f 0%, #0a0818 46%, #05040c 100%);
     isolation: isolate;
     --table-accent: var(--purple);
+    --mg-hair: rgba(255, 255, 255, 0.09);
+    --mg-hair-strong: rgba(255, 255, 255, 0.16);
+    --mg-muted: #aaa5cb;
+    --mg-dim: #777295;
     -webkit-tap-highlight-color: transparent;
   }
 
   /* ---------------------------------------------------------
-     Living arena background
+     Living aurora background
      --------------------------------------------------------- */
   .mgame__glow,
   .mgame__grid,
@@ -90,32 +96,32 @@
   }
 
   .mgame__glow {
-    inset: -12%;
+    inset: -22%;
     background:
-      radial-gradient(48% 42% at 50% 42%, color-mix(in srgb, var(--table-accent) 20%, transparent), transparent 72%),
-      radial-gradient(38% 34% at 92% 18%, rgba(0, 229, 255, 0.12), transparent 72%),
-      radial-gradient(42% 32% at 4% 72%, rgba(255, 43, 214, 0.11), transparent 74%);
-    animation: mgameGlowDrift 18s ease-in-out infinite;
-    transition: background 0.6s ease;
+      radial-gradient(38% 32% at 18% 16%, color-mix(in srgb, var(--table-accent) 32%, transparent), transparent 72%),
+      radial-gradient(34% 28% at 86% 10%, rgba(0, 229, 255, 0.18), transparent 74%),
+      radial-gradient(44% 36% at 62% 98%, rgba(255, 43, 214, 0.15), transparent 74%);
+    filter: blur(30px) saturate(1.15);
+    animation: yaAurora 22s ease-in-out infinite alternate;
+    transition: background 0.8s ease;
   }
 
   .mgame__grid {
-    opacity: 0.19;
-    background-image:
-      linear-gradient(rgba(140, 164, 255, 0.18) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(140, 164, 255, 0.18) 1px, transparent 1px);
-    background-size: 30px 30px;
-    mask-image: radial-gradient(78% 65% at 50% 45%, black 10%, transparent 85%);
-    animation: mgameGridDrift 14s linear infinite;
+    opacity: 0.22;
+    background-image: radial-gradient(circle, rgba(200, 206, 255, 0.5) 0.6px, transparent 0.9px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(92% 74% at 50% 40%, black 6%, transparent 82%);
+    animation: yaStarDrift 34s linear infinite;
   }
 
   .mgame__scan {
     opacity: 0;
-    background: linear-gradient(180deg, transparent, rgba(0, 229, 255, 0.06) 45%, transparent);
-    animation: mgameScan 15s ease-in-out infinite;
+    background: linear-gradient(112deg, transparent 34%, rgba(255, 255, 255, 0.045) 47%, rgba(0, 229, 255, 0.05) 53%, transparent 66%);
+    background-size: 220% 100%;
+    animation: yaSheen 16s ease-in-out infinite;
   }
 
-  .mgame.is-your-turn .mgame__scan { opacity: 1; animation-duration: 9s; }
+  .mgame.is-your-turn .mgame__scan { animation-duration: 11s; }
 
   /* ---------------------------------------------------------
      Top bar
@@ -124,33 +130,37 @@
     position: relative;
     z-index: 20;
     flex: none;
-    min-height: 50px;
+    min-height: 48px;
     display: flex;
     align-items: center;
     gap: 7px;
     padding: 6px 7px;
-    border: 1px solid rgba(160, 180, 255, 0.16);
-    border-radius: 15px;
-    background: linear-gradient(135deg, rgba(20, 24, 48, 0.9), rgba(5, 7, 16, 0.95));
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--mg-hair);
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(30, 27, 58, 0.6), rgba(7, 6, 16, 0.72));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 36px -22px rgba(0, 0, 0, 0.95);
+    backdrop-filter: blur(18px) saturate(1.2);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
   }
 
   .mgame__mark {
     flex: none;
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     display: grid;
     place-items: center;
-    border-radius: 10px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
     font-family: var(--font-display);
-    font-size: 0.6rem;
+    font-size: 0.58rem;
     font-weight: 900;
     letter-spacing: -0.04em;
-    color: #041017;
-    background: linear-gradient(140deg, #d6fbff, var(--cyan) 48%, #8d6dff);
-    box-shadow: 0 0 20px rgba(0, 229, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    color: #fff;
+    background:
+      linear-gradient(#0b0918, #0b0918) padding-box,
+      conic-gradient(from 150deg, var(--cyan), var(--purple) 42%, var(--magenta) 76%, var(--cyan)) border-box;
+    box-shadow: 0 0 20px rgba(136, 85, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   }
 
   .mgame__top-meta { flex: 1; min-width: 0; display: grid; gap: 1px; }
@@ -160,7 +170,7 @@
     font-family: var(--font-display);
     font-size: 0.62rem;
     font-weight: 800;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.14em;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -168,8 +178,8 @@
   .mgame__top-meta > span {
     overflow: hidden;
     font-size: 0.5rem;
-    letter-spacing: 0.06em;
-    color: var(--muted-2);
+    letter-spacing: 0.07em;
+    color: var(--mg-dim);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -185,7 +195,7 @@
     font-family: var(--font-display);
     font-size: 0.5rem;
     letter-spacing: 0.08em;
-    color: var(--muted-2);
+    color: var(--mg-dim);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -194,44 +204,46 @@
 
   .mgame__score {
     flex: none;
-    height: 30px;
+    height: 32px;
     display: flex;
     align-items: center;
     gap: 5px;
-    padding: 0 8px;
-    border: 1px solid rgba(0, 229, 255, 0.2);
-    border-radius: 8px;
-    background: rgba(0, 229, 255, 0.06);
+    padding: 0 9px;
+    border: 1px solid color-mix(in srgb, var(--table-accent) 34%, transparent);
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--table-accent) 9%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition: border-color 0.5s ease, background 0.5s ease;
   }
 
-  .mgame__score span { font-size: 0.72rem; color: var(--cyan); }
-  .mgame__score b { font-family: var(--font-display); font-size: 0.62rem; }
+  .mgame__score span { font-size: 0.72rem; }
+  .mgame__score b { font-family: var(--font-display); font-size: 0.68rem; }
 
   .mgame__icon-btn {
     flex: none;
-    width: 31px;
-    height: 31px;
+    width: 32px;
+    height: 32px;
     display: grid;
     place-items: center;
     padding: 0;
-    border: 1px solid rgba(150, 170, 255, 0.15);
-    border-radius: 8px;
-    color: var(--muted);
-    background: rgba(255, 255, 255, 0.035);
-    transition: transform 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    border: 1px solid var(--mg-hair);
+    border-radius: 50%;
+    color: var(--mg-muted);
+    background: rgba(255, 255, 255, 0.04);
+    transition: transform 0.15s ease, color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
   }
 
-  .mgame__icon-btn svg { width: 16px; height: 16px; }
-  .mgame__icon-btn:active { transform: scale(0.9); color: var(--cyan); border-color: rgba(0, 229, 255, 0.42); }
-  .mgame__icon-btn--exit { color: var(--red); }
+  .mgame__icon-btn svg { width: 15px; height: 15px; }
+  .mgame__icon-btn:active { transform: scale(0.9); color: var(--cyan); border-color: rgba(0, 229, 255, 0.42); background: rgba(0, 229, 255, 0.08); }
+  .mgame__icon-btn--exit { color: #ff7d94; }
 
   /* ---------------------------------------------------------
-     Rival rail
+     Rival rail — floating capsules
      --------------------------------------------------------- */
   .mgame__rivals {
     flex: none;
     display: flex;
-    gap: 6px;
+    gap: 7px;
     overflow: hidden;
     padding: 0;
   }
@@ -240,43 +252,61 @@
     position: relative;
     flex: 1 1 0;
     min-width: 0;
-    height: 64px;
+    height: 62px;
     display: grid;
     grid-template-columns: 38px minmax(0, 1fr);
     align-items: center;
     gap: 8px;
-    padding: 8px 8px 9px;
+    padding: 8px 8px 8px 10px;
     overflow: hidden;
-    border: 1px solid rgba(150, 170, 255, 0.13);
-    border-radius: 14px;
-    background: linear-gradient(140deg, rgba(22, 26, 52, 0.82), rgba(7, 9, 19, 0.92));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 8px 20px rgba(0, 0, 0, 0.22);
-    transition: border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    border-radius: 20px;
+    background: linear-gradient(155deg, rgba(32, 29, 62, 0.55), rgba(8, 7, 18, 0.76));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 28px -18px rgba(0, 0, 0, 0.9);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, background 0.3s ease;
+  }
+
+  .mgame__rival::before {
+    content: '';
+    position: absolute;
+    top: 15px;
+    bottom: 15px;
+    left: 0;
+    width: 2px;
+    border-radius: 99px;
+    opacity: 0.55;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    transition: opacity 0.3s ease;
   }
 
   .mgame__rival.is-turn {
-    border-color: color-mix(in srgb, var(--accent) 62%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 52%, transparent);
+    background:
+      linear-gradient(155deg, color-mix(in srgb, var(--accent) 15%, rgba(22, 19, 46, 0.7)), rgba(8, 7, 18, 0.82));
     box-shadow:
-      inset 0 0 22px color-mix(in srgb, var(--accent) 13%, transparent),
-      0 0 24px color-mix(in srgb, var(--accent) 18%, transparent);
+      inset 0 0 26px color-mix(in srgb, var(--accent) 11%, transparent),
+      0 0 28px -6px color-mix(in srgb, var(--accent) 22%, transparent);
   }
 
+  .mgame__rival.is-turn::before { opacity: 1; }
   .mgame__rival.is-off { opacity: 0.45; }
   .mgame__rival.is-vulnerable { border-color: rgba(255, 77, 109, 0.55); }
+  .mgame__rival.is-vulnerable::before { background: var(--red); box-shadow: 0 0 10px var(--red); }
 
   .mgame__rival.is-next {
-    border-color: color-mix(in srgb, var(--accent) 30%, rgba(150, 170, 255, 0.14));
+    border-color: color-mix(in srgb, var(--accent) 26%, rgba(255, 255, 255, 0.08));
     border-style: dashed;
   }
 
   .mgame__rival-seat {
     position: absolute;
-    top: 3px;
-    right: 6px;
+    top: 4px;
+    right: 7px;
     font-family: var(--font-display);
-    font-size: 0.46rem;
+    font-size: 0.44rem;
     letter-spacing: 0.14em;
-    color: var(--muted-2);
+    color: var(--mg-dim);
   }
 
   .mgame__rival.is-turn .mgame__rival-seat { color: var(--accent); }
@@ -287,33 +317,44 @@
     height: 36px;
     display: grid;
     place-items: center;
-    border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
-    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--accent) 46%, transparent);
+    border-radius: 50%;
     font-size: 0.94rem;
     color: var(--text);
     background:
-      radial-gradient(circle at 35% 25%, color-mix(in srgb, var(--accent) 36%, transparent), transparent 70%),
-      rgba(9, 12, 25, 0.9);
-    box-shadow: inset 0 0 12px color-mix(in srgb, var(--accent) 12%, transparent);
+      radial-gradient(circle at 35% 24%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 70%),
+      rgba(10, 8, 24, 0.92);
+    box-shadow:
+      inset 0 0 12px color-mix(in srgb, var(--accent) 14%, transparent),
+      0 0 0 3px color-mix(in srgb, var(--accent) 8%, transparent);
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  .mgame__rival.is-turn .mgame__rival-avatar {
+    border-color: var(--accent);
+    box-shadow:
+      inset 0 0 14px color-mix(in srgb, var(--accent) 22%, transparent),
+      0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent),
+      0 0 20px color-mix(in srgb, var(--accent) 30%, transparent);
   }
 
   .mgame__rival-count {
     position: absolute;
     right: -5px;
     bottom: -5px;
-    min-width: 18px;
-    height: 18px;
+    min-width: 19px;
+    height: 19px;
     display: grid;
     place-items: center;
     padding: 0 4px;
-    border: 1px solid rgba(0, 229, 255, 0.4);
-    border-radius: 6px;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: 99px;
     font-family: var(--font-display);
     font-size: 0.46rem;
     font-weight: 800;
-    color: var(--cyan);
-    background: #070a17;
-    box-shadow: 0 0 10px rgba(0, 229, 255, 0.18);
+    color: var(--text);
+    background: #0a0817;
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 22%, transparent);
   }
 
   .mgame__rival-info { min-width: 0; display: grid; gap: 2px; }
@@ -321,9 +362,9 @@
   .mgame__rival-info b {
     overflow: hidden;
     font-family: var(--font-display);
-    font-size: 0.58rem;
+    font-size: 0.57rem;
     font-weight: 700;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.02em;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -331,9 +372,9 @@
   .mgame__rival-info em {
     overflow: hidden;
     font-style: normal;
-    font-size: 0.5rem;
-    letter-spacing: 0.05em;
-    color: var(--muted-2);
+    font-size: 0.49rem;
+    letter-spacing: 0.06em;
+    color: var(--mg-dim);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -347,30 +388,30 @@
     bottom: 4px;
     padding: 3px 7px;
     border: 1px solid rgba(255, 77, 109, 0.5);
-    border-radius: 6px;
+    border-radius: 99px;
     font-family: var(--font-display);
-    font-size: 0.48rem;
+    font-size: 0.46rem;
     letter-spacing: 0.08em;
     color: #fff;
-    background: linear-gradient(140deg, #ff4d6d, #b31248);
-    box-shadow: 0 0 16px rgba(255, 77, 109, 0.32);
-    animation: mgameBreathe 2s ease-in-out infinite;
+    background: linear-gradient(140deg, #ff5a78, #c30b53);
+    box-shadow: 0 0 16px rgba(255, 77, 109, 0.35);
+    animation: yaBreathe 2s ease-in-out infinite;
   }
 
   .mgame__rival-pulse {
     position: absolute;
-    inset: 3px;
+    inset: -1px;
     border: 1px solid var(--accent);
-    border-radius: 12px;
+    border-radius: 22px;
     pointer-events: none;
-    animation: mgameRivalPulse 2.2s ease-out infinite;
+    animation: yaRivalPing 2.4s ease-out infinite;
   }
 
   .mgame__rival-timer {
     position: absolute;
-    right: 8px;
+    right: 10px;
     bottom: 0;
-    left: 8px;
+    left: 10px;
     height: 2px;
     overflow: hidden;
     border-radius: 99px;
@@ -388,7 +429,7 @@
   }
 
   /* ---------------------------------------------------------
-     Main play field
+     Main play field — the arena
      --------------------------------------------------------- */
   .mgame__field {
     position: relative;
@@ -399,26 +440,25 @@
     align-items: center;
     justify-content: space-between;
     gap: 2px;
-    padding: 10px 8px 7px;
+    padding: 9px 8px 7px;
     overflow: hidden;
-    border: 1px solid color-mix(in srgb, var(--table-accent) 24%, rgba(150, 170, 255, 0.12));
-    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    border-radius: 30px;
     background:
-      radial-gradient(60% 56% at 50% 46%, color-mix(in srgb, var(--table-accent) 12%, transparent), transparent 74%),
-      linear-gradient(165deg, rgba(14, 17, 36, 0.78), rgba(4, 6, 14, 0.94));
+      radial-gradient(110% 78% at 50% 0%, color-mix(in srgb, var(--table-accent) 10%, transparent), transparent 58%),
+      linear-gradient(180deg, rgba(19, 16, 40, 0.44), rgba(5, 4, 12, 0.2));
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.04),
-      inset 0 0 60px rgba(0, 0, 0, 0.35),
-      0 18px 42px rgba(0, 0, 0, 0.3);
+      inset 0 1px 0 rgba(255, 255, 255, 0.07),
+      inset 0 -34px 64px -46px rgba(0, 0, 0, 0.9);
     transition: border-color 0.5s ease, box-shadow 0.5s ease;
   }
 
   .mgame.is-your-turn .mgame__field {
-    border-color: color-mix(in srgb, var(--table-accent) 48%, rgba(0, 229, 255, 0.25));
+    border-color: color-mix(in srgb, var(--table-accent) 38%, rgba(255, 255, 255, 0.08));
     box-shadow:
-      inset 0 0 48px color-mix(in srgb, var(--table-accent) 7%, transparent),
-      0 0 30px color-mix(in srgb, var(--table-accent) 10%, transparent),
-      0 18px 42px rgba(0, 0, 0, 0.3);
+      inset 0 0 50px color-mix(in srgb, var(--table-accent) 7%, transparent),
+      0 0 30px -8px color-mix(in srgb, var(--table-accent) 18%, transparent),
+      inset 0 -34px 64px -46px rgba(0, 0, 0, 0.9);
   }
 
   .mgame__field::before {
@@ -426,13 +466,33 @@
     position: absolute;
     inset: 0;
     z-index: 0;
-    opacity: 0.2;
+    opacity: 0.3;
     pointer-events: none;
-    background-image:
-      linear-gradient(rgba(150, 170, 255, 0.16) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(150, 170, 255, 0.16) 1px, transparent 1px);
-    background-size: 26px 26px;
-    mask-image: radial-gradient(circle at 50% 50%, black, transparent 72%);
+    background-image: radial-gradient(circle, rgba(200, 206, 255, 0.4) 0.6px, transparent 0.9px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(82% 66% at 50% 46%, black 4%, transparent 82%);
+  }
+
+  .mgame__field::after {
+    content: '';
+    position: absolute;
+    top: 47%;
+    left: 50%;
+    z-index: 0;
+    width: 86%;
+    height: 68%;
+    translate: -50% -50%;
+    border: 1px solid rgba(255, 255, 255, 0.055);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 16px rgba(255, 255, 255, 0.016),
+      0 0 0 34px rgba(255, 255, 255, 0.008);
+    pointer-events: none;
+    transition: border-color 0.5s ease;
+  }
+
+  .mgame.is-your-turn .mgame__field::after {
+    border-color: color-mix(in srgb, var(--table-accent) 26%, rgba(255, 255, 255, 0.05));
   }
 
   .mgame__field-aura {
@@ -440,14 +500,15 @@
     top: 47%;
     left: 50%;
     z-index: 0;
-    width: 260px;
-    height: 260px;
+    width: min(90%, 360px);
+    aspect-ratio: 1.55;
+    height: auto;
     translate: -50% -50%;
     border-radius: 50%;
-    background: radial-gradient(circle, color-mix(in srgb, var(--table-accent) 26%, transparent), transparent 68%);
-    filter: blur(28px);
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--table-accent) 26%, transparent), transparent 72%);
+    filter: blur(34px);
     pointer-events: none;
-    animation: mgameBreathe 6.5s ease-in-out infinite;
+    animation: yaBreathe 7s ease-in-out infinite;
     transition: background 0.6s ease;
   }
 
@@ -456,20 +517,55 @@
     top: 47%;
     left: 50%;
     z-index: 0;
-    width: 250px;
-    height: 250px;
+    width: min(84%, 334px);
+    aspect-ratio: 1.55;
+    height: auto;
     translate: -50% -50%;
-    border: 1px dashed color-mix(in srgb, var(--table-accent) 22%, transparent);
     border-radius: 50%;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0 68%,
+      color-mix(in srgb, var(--table-accent) 70%, transparent) 82%,
+      color-mix(in srgb, var(--cyan) 50%, transparent) 90%,
+      transparent 97%
+    );
+    -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.2px));
+    mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.2px));
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--table-accent) 55%, transparent));
+    opacity: 0.8;
     pointer-events: none;
-    animation: mgameSpin 40s linear infinite;
+    animation: yaSpin 18s linear infinite;
+    transition: background 0.6s ease;
   }
 
-  .mgame.is-your-turn .mgame__field-ring { animation-duration: 26s; }
+  .mgame.is-your-turn .mgame__field-ring { animation-duration: 12s; }
+
+  .mgame__veil {
+    position: absolute;
+    top: 49%;
+    left: 50%;
+    z-index: 1;
+    translate: -50% -50%;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 11vw, 3rem);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--table-accent) 45%, transparent);
+    opacity: 0.14;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .mgame__veil.is-you {
+    opacity: 0.22;
+    -webkit-text-stroke-color: color-mix(in srgb, var(--table-accent) 60%, transparent);
+  }
 
   .mgame__status {
     position: relative;
-    z-index: 3;
+    z-index: 4;
     display: grid;
     justify-items: center;
     gap: 1px;
@@ -483,8 +579,8 @@
     font-family: var(--font-display);
     font-size: 0.5rem;
     font-weight: 700;
-    letter-spacing: 0.16em;
-    color: var(--muted-2);
+    letter-spacing: 0.18em;
+    color: var(--mg-dim);
   }
 
   .mgame__status-kicker i {
@@ -493,63 +589,60 @@
     border-radius: 50%;
     background: var(--table-accent);
     box-shadow: 0 0 9px var(--table-accent);
-    animation: mgameBreathe 2.4s ease-in-out infinite;
+    animation: yaBreathe 2.4s ease-in-out infinite;
   }
 
   .mgame__status b {
     max-width: 100%;
     overflow: hidden;
     font-family: var(--font-display);
-    font-size: 1.12rem;
-    font-weight: 900;
-    letter-spacing: 0.04em;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
     line-height: 1.1;
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
+    color: rgba(244, 241, 255, 0.86);
   }
 
   .mgame__status b.is-you {
-    color: var(--table-accent);
-    text-shadow: 0 0 24px color-mix(in srgb, var(--table-accent) 55%, transparent);
+    color: #fff;
+    text-shadow: 0 0 26px color-mix(in srgb, var(--table-accent) 60%, transparent);
   }
 
-  /* Animated turn callout */
+  /* Floating turn capsule */
   .mgame__turnbanner {
     position: absolute;
-    top: 47%;
-    right: 12px;
-    left: 12px;
+    top: 26px;
+    left: 50%;
+    right: auto;
     z-index: 8;
+    width: max-content;
+    max-width: 88%;
     display: grid;
     justify-items: center;
-    gap: 2px;
-    padding: 13px 12px;
-    translate: 0 -50%;
-    overflow: hidden;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    background: linear-gradient(90deg, transparent, rgba(7, 10, 22, 0.9) 18%, rgba(7, 10, 22, 0.94) 82%, transparent);
+    gap: 0;
+    padding: 5px 16px;
+    translate: -50% -50%;
+    border: 1px solid color-mix(in srgb, var(--table-accent) 45%, transparent);
+    border-radius: 99px;
+    background: rgba(8, 6, 18, 0.94);
+    box-shadow:
+      0 16px 44px -12px rgba(0, 0, 0, 0.75),
+      0 0 28px -4px color-mix(in srgb, var(--table-accent) 20%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     pointer-events: none;
   }
 
-  .mgame__turnbanner-line {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--table-accent), transparent);
-    box-shadow: 0 0 12px var(--table-accent);
-  }
+  .mgame__turnbanner-line { display: none; }
 
   .mgame__turnbanner b {
-    position: relative;
-    z-index: 1;
     font-family: var(--font-display);
-    font-size: 1rem;
+    font-size: 0.72rem;
     font-weight: 900;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--text);
   }
@@ -560,12 +653,11 @@
   }
 
   .mgame__turnbanner em {
-    position: relative;
-    z-index: 1;
+    display: none;
     font-style: normal;
-    font-size: 0.46rem;
+    font-size: 0.42rem;
     letter-spacing: 0.18em;
-    color: var(--muted-2);
+    color: var(--mg-dim);
   }
 
   /* Card piles */
@@ -580,8 +672,8 @@
 
   .mgame__deck {
     position: relative;
-    width: 92px;
-    height: 132px;
+    width: 90px;
+    height: 130px;
     padding: 0;
     border: 0;
     background: none;
@@ -593,9 +685,9 @@
   .mgame__deck-halo {
     position: absolute;
     inset: 2px;
-    border-radius: 16px;
+    border-radius: 50%;
     opacity: 0;
-    background: radial-gradient(circle, rgba(0, 229, 255, 0.32), transparent 70%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--table-accent) 34%, transparent), transparent 70%);
     filter: blur(12px);
     transition: opacity 0.3s ease;
     pointer-events: none;
@@ -603,7 +695,7 @@
 
   .mgame__deck:not(:disabled) .mgame__deck-halo {
     opacity: 1;
-    animation: mgameBreathe 3.4s ease-in-out infinite;
+    animation: yaBreathe 3.4s ease-in-out infinite;
   }
 
   .mgame__deck-stack { position: absolute; inset: 0; display: block; }
@@ -612,13 +704,13 @@
     position: absolute;
     top: 12px;
     left: 7px;
-    width: 78px;
-    height: 112px;
-    border: 1px solid rgba(0, 229, 255, 0.26);
-    border-radius: 10px;
+    width: 76px;
+    height: 110px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 11px;
     background:
-      repeating-linear-gradient(45deg, rgba(136, 85, 255, 0.14) 0 4px, transparent 4px 9px),
-      linear-gradient(145deg, #202453, #080a19);
+      repeating-linear-gradient(45deg, rgba(136, 85, 255, 0.16) 0 4px, transparent 4px 9px),
+      linear-gradient(145deg, #242858, #080a19);
     box-shadow: 0 16px 30px rgba(0, 0, 0, 0.5);
   }
 
@@ -628,67 +720,68 @@
   .mgame__deck-card {
     position: absolute;
     top: 1px;
-    left: 5px;
-    --pcard-w: 78px !important;
+    left: 6px;
+    --pcard-w: 76px !important;
     transform: rotate(-2.5deg);
-    filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.55));
+    filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.58));
   }
 
   .mgame__deck:not(:disabled) .mgame__deck-card {
-    animation: mgameDeckBreathe 3.6s ease-in-out infinite;
+    animation: yaDeckBreathe 3.6s ease-in-out infinite;
   }
 
   .mgame__deck:not(:disabled):active .mgame__deck-stack { translate: 0 4px; }
 
   .mgame__deck-count {
     position: absolute;
-    top: -3px;
-    right: -4px;
+    top: -4px;
+    right: -5px;
     z-index: 4;
-    min-width: 25px;
-    height: 20px;
+    min-width: 26px;
+    height: 21px;
     display: grid;
     place-items: center;
-    padding: 0 4px;
-    border: 1px solid rgba(0, 229, 255, 0.4);
-    border-radius: 7px;
+    padding: 0 5px;
+    border: 1px solid color-mix(in srgb, var(--table-accent) 50%, transparent);
+    border-radius: 99px;
     font-family: var(--font-display);
     font-size: 0.58rem;
     font-weight: 800;
-    color: var(--cyan);
-    background: rgba(6, 10, 22, 0.96);
-    box-shadow: 0 0 12px rgba(0, 229, 255, 0.16);
+    color: var(--text);
+    background: rgba(7, 6, 16, 0.96);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--table-accent) 22%, transparent);
   }
 
   .mgame__deck-label {
     position: absolute;
     right: 0;
-    bottom: -3px;
+    bottom: -6px;
     left: 0;
     font-family: var(--font-display);
-    font-size: 0.5rem;
-    letter-spacing: 0.18em;
-    color: var(--muted-2);
+    font-size: 0.46rem;
+    letter-spacing: 0.26em;
+    color: var(--mg-muted);
     text-align: center;
+    text-shadow: 0 2px 10px #000;
   }
 
   .mgame__deck-burst {
     position: absolute;
     top: 8px;
-    left: 8px;
+    left: 9px;
     z-index: 5;
-    width: 76px;
-    height: 110px;
-    border: 1px solid rgba(0, 229, 255, 0.65);
-    border-radius: 10px;
+    width: 74px;
+    height: 108px;
+    border: 1px solid color-mix(in srgb, var(--table-accent) 65%, transparent);
+    border-radius: 11px;
     pointer-events: none;
-    animation: mgameDeckBurst 0.55s ease-out forwards;
+    animation: yaDeckBurst 0.55s ease-out forwards;
   }
 
   .mgame__discard-wrap {
     position: relative;
     width: 120px;
-    height: 166px;
+    height: 164px;
     display: grid;
     place-items: center;
   }
@@ -697,29 +790,29 @@
     position: absolute;
     top: 46%;
     left: 50%;
-    width: 140px;
-    height: 140px;
+    width: 150px;
+    height: 150px;
     translate: -50% -50%;
     border-radius: 50%;
-    opacity: 0.55;
+    opacity: 0.6;
     background: radial-gradient(circle, currentColor, transparent 68%);
-    filter: blur(16px);
+    filter: blur(20px);
     pointer-events: none;
     transition: color 0.5s ease;
   }
 
-  .mgame__discard-aura[data-color="red"] { color: rgba(255, 77, 109, 0.52); }
-  .mgame__discard-aura[data-color="blue"] { color: rgba(47, 123, 255, 0.5); }
-  .mgame__discard-aura[data-color="green"] { color: rgba(56, 255, 176, 0.44); }
-  .mgame__discard-aura[data-color="yellow"] { color: rgba(255, 200, 87, 0.46); }
-  .mgame__discard-aura[data-color="wild"] { color: rgba(136, 85, 255, 0.5); }
+  .mgame__discard-aura[data-color="red"] { color: rgba(255, 77, 109, 0.5); }
+  .mgame__discard-aura[data-color="blue"] { color: rgba(47, 123, 255, 0.48); }
+  .mgame__discard-aura[data-color="green"] { color: rgba(56, 255, 176, 0.42); }
+  .mgame__discard-aura[data-color="yellow"] { color: rgba(255, 200, 87, 0.44); }
+  .mgame__discard-aura[data-color="wild"] { color: rgba(136, 85, 255, 0.48); }
 
   .mgame__discard {
     position: relative;
     z-index: 2;
     display: grid;
     place-items: center;
-    filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.6));
+    filter: drop-shadow(0 20px 26px rgba(0, 0, 0, 0.62));
   }
 
   .mgame__discard .pcard { --pcard-w: 106px; }
@@ -732,16 +825,18 @@
     display: flex;
     align-items: center;
     gap: 5px;
-    padding: 4px 9px;
+    padding: 4px 10px;
     translate: -50% 0;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 99px;
     font-family: var(--font-display);
-    font-size: 0.5rem;
-    letter-spacing: 0.12em;
+    font-size: 0.48rem;
+    letter-spacing: 0.14em;
     color: var(--text);
-    background: rgba(5, 8, 18, 0.95);
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+    background: rgba(6, 5, 14, 0.84);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     white-space: nowrap;
   }
 
@@ -773,17 +868,19 @@
     align-items: center;
     gap: 5px;
     min-height: 23px;
-    padding: 0 9px;
-    border: 1px solid rgba(150, 170, 255, 0.15);
+    padding: 0 10px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 99px;
     font-family: var(--font-display);
-    font-size: 0.5rem;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-    background: rgba(7, 10, 21, 0.8);
+    font-size: 0.48rem;
+    letter-spacing: 0.1em;
+    color: var(--mg-muted);
+    background: rgba(10, 8, 22, 0.62);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 
-  .mgame__chip b { font-size: 0.6rem; line-height: 1; color: var(--table-accent); }
+  .mgame__chip b { font-size: 0.58rem; line-height: 1; color: var(--table-accent); }
   .mgame__chip--dir.is-reverse b { color: var(--amber); }
 
   .mgame__chip--timer svg { width: 14px; height: 14px; rotate: -90deg; }
@@ -802,12 +899,13 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 0 10px;
+    padding: 0 12px;
     overflow: hidden;
     font-size: 0.52rem;
     line-height: 1.3;
-    color: var(--muted-2);
+    color: var(--mg-dim);
     white-space: nowrap;
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
   }
 
   .mgame__ticker-dot {
@@ -832,16 +930,18 @@
     left: 9px;
     display: grid;
     gap: 7px;
-    padding: 10px;
-    border: 1px solid rgba(0, 229, 255, 0.34);
-    border-radius: 13px;
-    background: rgba(8, 12, 27, 0.97);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+    padding: 11px;
+    border: 1px solid color-mix(in srgb, var(--table-accent) 40%, transparent);
+    border-radius: 18px;
+    background: rgba(9, 7, 20, 0.9);
+    box-shadow: 0 22px 48px -14px rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
   }
 
   .mgame__challenge > div:first-child { display: grid; gap: 1px; }
-  .mgame__challenge strong { font-family: var(--font-display); font-size: 0.52rem; letter-spacing: 0.12em; color: var(--cyan); }
-  .mgame__challenge span { font-size: 0.44rem; color: var(--muted); }
+  .mgame__challenge strong { font-family: var(--font-display); font-size: 0.52rem; letter-spacing: 0.14em; color: var(--table-accent); }
+  .mgame__challenge span { font-size: 0.44rem; color: var(--mg-muted); }
   .mgame__challenge-actions { display: flex; gap: 7px; }
   .mgame__challenge-actions .btn { flex: 1; min-height: 34px; }
 
@@ -849,58 +949,64 @@
      Command deck
      --------------------------------------------------------- */
   .mgame__actions { flex: none; display: grid; gap: 4px; }
-  .mgame__action-row { display: flex; gap: 7px; }
+  .mgame__action-row { display: flex; gap: 8px; }
 
   .mgame__action {
     flex: 1;
-    min-height: 52px;
+    min-height: 54px;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
     padding: 0 9px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
     font-family: var(--font-display);
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     font-weight: 800;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.12em;
     color: var(--text);
-    background: rgba(255, 255, 255, 0.045);
-    transition: opacity 0.2s ease, filter 0.2s ease;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 26px -18px rgba(0, 0, 0, 0.9);
+    transition: opacity 0.2s ease, filter 0.2s ease, transform 0.15s ease;
   }
 
   .mgame__action:disabled { opacity: 0.38; filter: saturate(0.45); box-shadow: none; }
 
   .mgame__action--draw {
-    color: #04131a;
+    color: #0a0716;
     border-color: transparent;
-    background: linear-gradient(140deg, #d8fcff, var(--cyan) 50%, #8d6dff);
-    box-shadow: 0 12px 28px rgba(0, 229, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    background:
+      linear-gradient(140deg, #ffffff 0%, #ecebff 48%, color-mix(in srgb, var(--table-accent) 46%, #ffffff) 100%);
+    box-shadow:
+      0 16px 34px -16px color-mix(in srgb, var(--table-accent) 55%, transparent),
+      inset 0 1px 0 #ffffff;
   }
 
   .mgame__action--cyan {
     color: #04131a;
     border-color: transparent;
-    background: linear-gradient(140deg, #d8fcff, var(--cyan));
-    box-shadow: 0 10px 22px rgba(0, 229, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    background: linear-gradient(140deg, #e8feff, var(--cyan));
+    box-shadow: 0 12px 26px -14px rgba(0, 229, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.6);
   }
 
   .mgame__action--ghost {
     color: var(--text);
-    border-color: rgba(150, 170, 255, 0.26);
-    background: linear-gradient(140deg, rgba(32, 36, 68, 0.92), rgba(12, 14, 30, 0.92));
+    border-color: rgba(255, 255, 255, 0.14);
+    background: linear-gradient(160deg, rgba(38, 34, 72, 0.7), rgba(10, 8, 22, 0.72));
   }
 
   .mgame__action--uno {
     flex: 0 0 90px;
     color: #fff;
-    border-color: rgba(255, 255, 255, 0.16);
-    background: linear-gradient(145deg, #ff5a78, #d40c78 55%, #ff2bd6);
-    box-shadow: 0 10px 24px rgba(255, 43, 214, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    border-color: rgba(255, 255, 255, 0.18);
+    background: linear-gradient(145deg, #ff627e, #d80b72 58%, #ff2bd6);
+    box-shadow:
+      0 12px 28px -12px rgba(255, 43, 214, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
   }
 
-  .mgame__action--uno.is-live { animation: mgameUnoPulse 1.3s ease-out infinite; }
+  .mgame__action--uno.is-live { animation: yaUnoPulse 1.3s ease-out infinite; }
   .mgame__action-icon { display: grid; place-items: center; }
   .mgame__action-icon svg { width: 18px; height: 18px; }
 
@@ -910,10 +1016,10 @@
     gap: 6px;
     min-height: 16px;
     margin: 0;
-    padding: 0 3px;
+    padding: 0 4px;
     overflow: hidden;
     font-size: 0.54rem;
-    color: var(--muted-2);
+    color: var(--mg-dim);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -928,31 +1034,46 @@
   }
 
   /* ---------------------------------------------------------
-     Touch hand
+     Floating touch hand
      --------------------------------------------------------- */
-  .mgame__hand { flex: none; }
+  .mgame__hand { flex: none; position: relative; }
 
   .mhand {
-    height: 196px;
+    position: relative;
+    height: 200px;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border: 1px solid rgba(160, 180, 255, 0.17);
-    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 26px 26px 20px 20px;
     background:
-      linear-gradient(180deg, rgba(27, 31, 60, 0.72), rgba(5, 7, 16, 0.95)),
-      rgba(5, 7, 16, 0.95);
-    box-shadow: 0 -10px 34px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      radial-gradient(120% 80% at 50% 130%, color-mix(in srgb, var(--table-accent) 18%, transparent), transparent 68%),
+      linear-gradient(180deg, rgba(22, 18, 46, 0.5), rgba(5, 4, 12, 0.68));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.09),
+      0 -20px 48px -30px rgba(0, 0, 0, 0.95);
+    transition: background 0.6s ease;
+  }
+
+  .mhand::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 12%;
+    left: 12%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--table-accent) 55%, transparent), transparent);
+    pointer-events: none;
   }
 
   .mhand__head {
     flex: none;
-    min-height: 29px;
+    min-height: 32px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 0 11px;
+    padding: 0 13px;
   }
 
   .mhand__title {
@@ -963,8 +1084,8 @@
     overflow: hidden;
     font-family: var(--font-display);
     font-size: 0.52rem;
-    letter-spacing: 0.12em;
-    color: var(--muted-2);
+    letter-spacing: 0.16em;
+    color: var(--mg-dim);
     white-space: nowrap;
   }
 
@@ -978,12 +1099,12 @@
   }
 
   .mhand.is-active .mhand__dot {
-    background: var(--cyan);
-    box-shadow: 0 0 10px var(--cyan);
-    animation: mgameBreathe 2s ease-in-out infinite;
+    background: var(--table-accent);
+    box-shadow: 0 0 10px var(--table-accent);
+    animation: yaBreathe 2s ease-in-out infinite;
   }
 
-  .mhand__title b { color: var(--text); font-size: 0.56rem; }
+  .mhand__title b { color: var(--text); font-size: 0.64rem; }
   .mhand__title em {
     overflow: hidden;
     font-style: normal;
@@ -997,18 +1118,19 @@
 
   .mhand__sort {
     flex: none;
-    height: 25px;
+    height: 28px;
     display: flex;
     align-items: center;
     gap: 4px;
-    padding: 0 8px;
-    border: 1px solid rgba(150, 170, 255, 0.18);
-    border-radius: 7px;
+    padding: 0 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 99px;
     font-family: var(--font-display);
-    font-size: 0.48rem;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-    background: rgba(255, 255, 255, 0.04);
+    font-size: 0.46rem;
+    letter-spacing: 0.1em;
+    color: var(--mg-muted);
+    background: rgba(255, 255, 255, 0.05);
+    transition: color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
   }
 
   .mhand__sort svg { width: 10px; height: 10px; }
@@ -1018,7 +1140,7 @@
     flex: 1;
     overflow-x: auto;
     overflow-y: hidden;
-    padding: 12px 8px 2px;
+    padding: 10px 8px 4px;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
     mask-image: linear-gradient(90deg, transparent 0, black 12px, black calc(100% - 12px), transparent 100%);
@@ -1040,9 +1162,9 @@
     position: relative;
     flex: none;
     margin-left: var(--mhand-overlap, -36px);
-    padding-top: 9px;
+    padding-top: 10px;
     transform-origin: 50% 100%;
-    rotate: calc((var(--i, 0) - var(--mid, 0)) * 1.45deg);
+    rotate: calc((var(--i, 0) - var(--mid, 0)) * 1.7deg);
     transition: translate 0.22s ease, filter 0.22s ease;
   }
 
@@ -1055,14 +1177,14 @@
 
   .mhand__slot .pcard.is-disabled { filter: saturate(0.48) brightness(0.66); }
 
-  .mhand__slot.is-playable { translate: 0 -7px; }
+  .mhand__slot.is-playable { translate: 0 -9px; }
 
   .mhand__slot.is-playable .pcard__face {
-    animation: mgameCardGlow 3.2s ease-in-out infinite;
+    animation: yaCardReady 3.4s ease-in-out infinite;
     animation-delay: calc(var(--i, 0) * -0.22s);
   }
 
-  .mhand__slot.is-playable:active { translate: 0 -2px; }
+  .mhand__slot.is-playable:active { translate: 0 -3px; }
   .mhand__slot.is-playable:active .pcard { scale: 0.97; }
 
   .mhand__tag {
@@ -1070,7 +1192,7 @@
     top: 0;
     left: 50%;
     z-index: 20;
-    padding: 2px 7px;
+    padding: 2px 8px;
     translate: -50% 0;
     border-radius: 99px;
     font-family: var(--font-display);
@@ -1079,7 +1201,7 @@
     letter-spacing: 0.1em;
     color: #031018;
     background: var(--cyan);
-    box-shadow: 0 0 14px rgba(0, 229, 255, 0.55);
+    box-shadow: 0 0 16px rgba(0, 229, 255, 0.55);
     white-space: nowrap;
   }
 
@@ -1088,16 +1210,16 @@
     top: -1px;
     left: 50%;
     z-index: 21;
-    padding: 2px 6px;
+    padding: 2px 7px;
     translate: -50% 0;
-    border: 1px solid rgba(0, 229, 255, 0.5);
+    border: 1px solid color-mix(in srgb, var(--table-accent) 55%, transparent);
     border-radius: 99px;
     font-family: var(--font-display);
     font-size: 0.3rem;
     letter-spacing: 0.1em;
-    color: var(--cyan);
-    background: rgba(4, 10, 18, 0.94);
-    box-shadow: 0 0 12px rgba(0, 229, 255, 0.22);
+    color: var(--text);
+    background: rgba(6, 5, 14, 0.94);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--table-accent) 24%, transparent);
     white-space: nowrap;
   }
 
@@ -1116,17 +1238,19 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 11px 13px;
+    padding: 12px 14px;
     translate: 0 -50%;
     border: 1px solid rgba(255, 77, 109, 0.48);
-    border-radius: 13px;
+    border-radius: 16px;
     font-size: 0.58rem;
     color: var(--text);
-    background: rgba(42, 10, 26, 0.97);
-    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
+    background: rgba(44, 9, 26, 0.94);
+    box-shadow: 0 24px 52px -16px rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
   }
 
-  .mgame__toast button { color: var(--muted); font-size: 0.72rem; }
+  .mgame__toast button { color: var(--mg-muted); font-size: 0.72rem; }
 
   .mgame__reconnect {
     position: absolute;
@@ -1136,7 +1260,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 12px;
+    padding: 6px 13px;
     translate: -50% 0;
     border: 1px solid rgba(255, 200, 87, 0.35);
     border-radius: 99px;
@@ -1144,7 +1268,10 @@
     font-size: 0.4rem;
     letter-spacing: 0.14em;
     color: var(--amber);
-    background: rgba(10, 12, 24, 0.96);
+    background: rgba(10, 8, 22, 0.92);
+    box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     white-space: nowrap;
   }
 
@@ -1154,7 +1281,7 @@
     border-radius: 50%;
     background: var(--amber);
     box-shadow: 0 0 8px var(--amber);
-    animation: mgameBreathe 0.9s ease-in-out infinite;
+    animation: yaBreathe 0.9s ease-in-out infinite;
   }
 
   .mgame__fx {
@@ -1165,7 +1292,7 @@
     place-content: center;
     justify-items: center;
     pointer-events: none;
-    background: radial-gradient(circle at 50% 43%, color-mix(in srgb, var(--cyan) 10%, transparent), transparent 58%);
+    background: radial-gradient(circle at 50% 43%, color-mix(in srgb, var(--fx-tone, var(--cyan)) 13%, transparent), transparent 60%);
   }
 
   .mgame__fx[data-tone="magenta"] { --fx-tone: var(--magenta); }
@@ -1176,16 +1303,16 @@
 
   .mgame__fx-ring {
     position: absolute;
-    width: 220px;
-    height: 220px;
-    border: 1px solid color-mix(in srgb, var(--fx-tone, var(--cyan)) 65%, transparent);
+    width: 240px;
+    height: 240px;
+    border: 1px solid color-mix(in srgb, var(--fx-tone, var(--cyan)) 60%, transparent);
     border-radius: 50%;
-    animation: mgameFxRing 0.8s ease-out forwards;
+    animation: yaFxRing 0.85s ease-out forwards;
   }
 
   .mgame__fx-ring.is-two {
-    width: 300px;
-    height: 300px;
+    width: 330px;
+    height: 330px;
     animation-delay: 0.08s;
   }
 
@@ -1194,31 +1321,31 @@
     z-index: 2;
     display: grid;
     justify-items: center;
-    gap: 4px;
-    padding: 14px 26px;
-    border: 1px solid color-mix(in srgb, var(--fx-tone, var(--cyan)) 32%, transparent);
-    border-radius: 18px;
-    background: rgba(5, 7, 16, 0.82);
-    box-shadow: 0 20px 46px rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    gap: 2px;
+    padding: 10px 24px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   .mgame__fx-core b {
     font-family: var(--font-display);
-    font-size: 1.85rem;
+    font-size: clamp(2.6rem, 14vw, 4.2rem);
     font-weight: 900;
-    letter-spacing: 0.1em;
-    color: var(--fx-tone, var(--cyan));
-    text-shadow: 0 0 28px color-mix(in srgb, var(--fx-tone, var(--cyan)) 65%, transparent), 0 0 70px rgba(136, 85, 255, 0.3);
+    letter-spacing: 0.06em;
+    line-height: 1;
+    color: #fff;
+    text-shadow:
+      0 0 26px color-mix(in srgb, var(--fx-tone, var(--cyan)) 80%, transparent),
+      0 0 80px color-mix(in srgb, var(--fx-tone, var(--cyan)) 45%, transparent);
   }
 
   .mgame__fx-core span {
-    max-width: 220px;
+    max-width: 240px;
     overflow: hidden;
     font-size: 0.5rem;
-    letter-spacing: 0.12em;
-    color: var(--muted);
+    letter-spacing: 0.16em;
+    color: var(--mg-muted);
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1232,9 +1359,9 @@
     inset: 0;
     z-index: 90;
     border: 0;
-    background: rgba(2, 3, 9, 0.72);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(2, 2, 8, 0.68);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 
   .mgame__sheet {
@@ -1246,10 +1373,14 @@
     display: grid;
     gap: 4px;
     padding: 10px 14px calc(16px + env(safe-area-inset-bottom));
-    border-top: 1px solid rgba(160, 180, 255, 0.22);
-    border-radius: 24px 24px 0 0;
-    background: linear-gradient(180deg, rgba(20, 24, 48, 0.99), rgba(5, 7, 16, 0.99));
-    box-shadow: 0 -22px 54px rgba(0, 0, 0, 0.65);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 30px 30px 0 0;
+    background:
+      radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--table-accent) 12%, transparent), transparent 62%),
+      linear-gradient(180deg, rgba(24, 20, 48, 0.98), rgba(5, 4, 12, 0.99));
+    box-shadow: 0 -26px 60px rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
   }
 
   .mgame__sheet-grab {
@@ -1274,7 +1405,7 @@
     font-family: var(--font-display);
     font-size: 0.42rem;
     letter-spacing: 0.2em;
-    color: var(--muted-2);
+    color: var(--mg-dim);
   }
 
   .mgame__sheet-head b {
@@ -1289,9 +1420,9 @@
     height: 30px;
     display: grid;
     place-items: center;
-    border: 1px solid rgba(150, 170, 255, 0.18);
-    border-radius: 8px;
-    color: var(--muted);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 50%;
+    color: var(--mg-muted);
     background: rgba(255, 255, 255, 0.04);
   }
 
@@ -1317,7 +1448,7 @@
   .mgame__sheet-row em {
     font-style: normal;
     font-size: 0.44rem;
-    color: var(--muted-2);
+    color: var(--mg-dim);
   }
 
   .mgame__sheet-volume {
@@ -1334,7 +1465,7 @@
     font-family: var(--font-display);
     font-size: 0.4rem;
     letter-spacing: 0.14em;
-    color: var(--muted);
+    color: var(--mg-muted);
   }
 
   .mgame__sheet-volume b { color: var(--cyan); font-size: 0.44rem; }
@@ -1343,7 +1474,7 @@
   .mgame__sheet-leave {
     min-height: 44px;
     border: 1px solid rgba(255, 77, 109, 0.32);
-    border-radius: 13px;
+    border-radius: 16px;
     font-family: var(--font-display);
     font-size: 0.52rem;
     font-weight: 800;
@@ -1358,53 +1489,57 @@
 /* Compact phones and short screens */
 @media (max-width: 380px) {
   .mgame { gap: 5px; padding-inline: 8px; }
-  .mgame__top { min-height: 47px; }
-  .mgame__mark { width: 31px; height: 31px; }
-  .mgame__icon-btn { width: 29px; height: 29px; }
-  .mgame__score { height: 28px; padding: 0 6px; }
-  .mgame__rival { height: 60px; grid-template-columns: 34px minmax(0, 1fr); gap: 6px; padding: 6px 7px; }
-  .mgame__rival-avatar { width: 32px; height: 32px; }
-  .mgame__status b { font-size: 1.02rem; }
+  .mgame__top { min-height: 46px; }
+  .mgame__mark { width: 33px; height: 33px; }
+  .mgame__icon-btn { width: 30px; height: 30px; }
+  .mgame__score { height: 30px; padding: 0 7px; }
+  .mgame__rival { height: 59px; grid-template-columns: 35px minmax(0, 1fr); gap: 7px; padding: 7px 7px 7px 9px; }
+  .mgame__rival-avatar { width: 33px; height: 33px; }
+  .mgame__status b { font-size: 0.94rem; }
+  .mgame__veil { font-size: 2.15rem; }
   .mgame__piles { gap: 22px; }
   .mgame__deck { width: 84px; height: 120px; }
   .mgame__deck-card { --pcard-w: 70px !important; left: 6px; }
   .mgame__deck-layer { width: 70px; height: 100px; left: 7px; }
   .mgame__discard-wrap { width: 106px; height: 148px; }
   .mgame__discard .pcard { --pcard-w: 94px; }
-  .mgame__action { min-height: 50px; font-size: 0.62rem; }
+  .mgame__action { min-height: 50px; font-size: 0.62rem; border-radius: 16px; }
   .mgame__action--uno { flex-basis: 84px; }
-  .mhand { height: 184px; }
-  .mhand__cards { min-height: 138px; }
+  .mhand { height: 188px; }
+  .mhand__cards { min-height: 140px; }
 }
 
 @media (max-height: 760px) and (max-width: 720px) {
   .mgame { gap: 5px; }
   .mgame__rivals { height: 58px; }
-  .mgame__rival { height: 58px; padding: 6px 7px; }
+  .mgame__rival { height: 58px; padding: 6px 7px 6px 9px; }
   .mgame__rival-avatar { width: 32px; height: 32px; font-size: 0.82rem; }
-  .mgame__rival-count { min-width: 16px; height: 16px; font-size: 0.4rem; }
-  .mgame__status b { font-size: 1rem; }
-  .mgame__piles { gap: 22px; }
+  .mgame__rival-count { min-width: 17px; height: 17px; font-size: 0.4rem; }
+  .mgame__status b { font-size: 0.94rem; }
+  .mgame__veil { font-size: 2.2rem; }
+  .mgame__piles { gap: 24px; }
   .mgame__deck { width: 82px; height: 116px; }
   .mgame__deck-card { --pcard-w: 68px !important; }
   .mgame__deck-layer { width: 68px; height: 98px; }
   .mgame__discard-wrap { width: 102px; height: 142px; }
   .mgame__discard .pcard { --pcard-w: 90px; }
-  .mgame__turnbanner { padding: 9px 12px; }
-  .mgame__turnbanner b { font-size: 0.86rem; }
-  .mgame__action { min-height: 44px; }
-  .mhand { height: 176px; }
-  .mhand__cards { min-height: 130px; }
-  .mhand__slot .pcard { --pcard-w: 82px !important; }
+  .mgame__turnbanner { padding: 6px 14px 7px; }
+  .mgame__turnbanner b { font-size: 0.74rem; }
+  .mgame__action { min-height: 46px; }
+  .mhand { height: 186px; }
+  .mhand__head { min-height: 30px; }
+  .mhand__rail { padding-top: 8px; }
+  .mhand__cards { min-height: 138px; }
+  .mhand__slot .pcard { --pcard-w: 84px !important; }
 }
 
 /* Shared game overlays, reskinned for the phone shell */
 @media (max-width: 720px) {
   .mgame .overlay {
     padding: 14px;
-    background: radial-gradient(70% 60% at 50% 38%, rgba(25, 16, 54, 0.65), rgba(3, 4, 10, 0.9));
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: radial-gradient(70% 60% at 50% 38%, rgba(28, 18, 60, 0.68), rgba(3, 3, 9, 0.92));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
   }
 
   .mgame .overlay--color { align-items: center; }
@@ -1414,9 +1549,9 @@
     max-width: 430px;
     padding: 18px;
     gap: 15px;
-    border-radius: 24px;
-    border-color: rgba(136, 85, 255, 0.42);
-    box-shadow: 0 0 80px rgba(136, 85, 255, 0.2), 0 24px 60px rgba(0, 0, 0, 0.55);
+    border-radius: 28px;
+    border-color: rgba(136, 85, 255, 0.4);
+    box-shadow: 0 0 90px rgba(136, 85, 255, 0.22), 0 26px 64px -18px rgba(0, 0, 0, 0.8);
   }
 
   .mgame .colorpick__head { gap: 12px; align-items: flex-start; }
@@ -1457,9 +1592,9 @@
     max-width: 390px;
     padding: 25px 20px 22px;
     gap: 10px;
-    border-radius: 26px;
-    border-color: rgba(136, 85, 255, 0.42);
-    box-shadow: 0 0 90px rgba(136, 85, 255, 0.2), 0 24px 60px rgba(0, 0, 0, 0.58);
+    border-radius: 30px;
+    border-color: rgba(136, 85, 255, 0.4);
+    box-shadow: 0 0 90px rgba(136, 85, 255, 0.22), 0 26px 64px -18px rgba(0, 0, 0, 0.85);
   }
 
   .mgame .passcard__eyebrow { font-size: 0.42rem; letter-spacing: 0.24em; }
@@ -1467,7 +1602,7 @@
     width: 86px;
     height: 86px;
     margin: 3px 0 2px;
-    border-radius: 25px;
+    border-radius: 26px;
     font-size: 2.1rem;
   }
   .mgame .passcard h2 { font-size: 1.55rem; line-height: 1.1; }
@@ -1484,7 +1619,7 @@
     padding: 22px 16px;
     gap: 11px;
     overflow-y: auto;
-    border-radius: 24px;
+    border-radius: 28px;
   }
 
   .mgame .result__title { font-size: clamp(1.8rem, 9vw, 2.5rem); line-height: 0.95; }
