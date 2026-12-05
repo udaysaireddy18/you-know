@@ -23,6 +23,28 @@ function readJson(key) {
   }
 }
 
+/** One-tap Solo table used by the phone Quick Match card. */
+function buildQuickSetup(profile) {
+  const stamp = Date.now();
+  return {
+    mode: 'single',
+    difficulty: 'medium',
+    targetScore: 500,
+    players: [
+      {
+        id: `human_${stamp}`,
+        name: profile?.username || 'Player',
+        avatar: profile?.avatar || '◈',
+        color: profile?.color || 'purple',
+        isAI: false,
+      },
+      { id: 'ai_nova_medium', name: 'Nova', avatar: '✦', color: 'purple', isAI: true, difficulty: 'medium' },
+      { id: 'ai_echo_medium', name: 'Echo', avatar: '◍', color: 'cyan', isAI: true, difficulty: 'medium' },
+      { id: 'ai_vex_medium', name: 'Vex', avatar: '⟁', color: 'magenta', isAI: true, difficulty: 'medium' },
+    ],
+  };
+}
+
 function soundForEvent(event, state) {
   if (!event) return 'click';
   const card = event.card || state?.lastAction?.card;
@@ -395,17 +417,31 @@ function OnlineGame() {
 
 export default function GamePage() {
   const location = useLocation();
-  const [setup] = useState(() => readJson(SETUP_KEY));
+  const { profile } = useAuth();
+  const quick = new URLSearchParams(location.search).get('quick') === '1';
+  const [setup] = useState(() => (quick ? buildQuickSetup(profile) : readJson(SETUP_KEY)));
   const onlineUrl = new URLSearchParams(location.search).get('mode') === 'online';
   const hasRoom = useMemo(() => {
+    if (quick) return false;
     try { return Boolean(sessionStorage.getItem(ROOM_KEY)); } catch { return false; }
-  }, []);
-  const hasIntent = useMemo(() => Boolean(readJson(INTENT_KEY)), []);
+  }, [quick]);
+  const hasIntent = useMemo(() => (quick ? false : Boolean(readJson(INTENT_KEY))), [quick]);
   const isOnline = onlineUrl || hasRoom;
 
   useEffect(() => {
     document.title = 'Live table — YOU KNOW';
   }, []);
+
+  // Quick match is a fresh solo table: persist it so a refresh keeps the same
+  // seats, and drop any stale room pointers that could hijack the route.
+  useEffect(() => {
+    if (!quick || !setup) return;
+    try {
+      sessionStorage.setItem(SETUP_KEY, JSON.stringify(setup));
+      sessionStorage.removeItem(ROOM_KEY);
+      sessionStorage.removeItem(INTENT_KEY);
+    } catch { /* storage may be blocked */ }
+  }, [quick, setup]);
 
   if (isOnline && onlineUrl && !hasRoom && !hasIntent) return <EmptyGame />;
   if (isOnline) return <OnlineGame />;

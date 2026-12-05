@@ -55,6 +55,14 @@ export default function GameOverModal({
           ))}
         </div>
 
+        {won && (
+          <div className="result__confetti" aria-hidden="true">
+            {Array.from({ length: 26 }).map((_, i) => (
+              <i key={i} style={{ '--i': i, '--drift': `${((i % 5) - 2) * 12}px` }} />
+            ))}
+          </div>
+        )}
+
         <span className="eyebrow">{matchOver ? 'Match complete' : `Round ${view.roundNumber} complete`}</span>
         <h2 className="result__title font-display">
           {won ? 'VICTORY' : matchOver ? 'DEFEAT' : 'ROUND OVER'}

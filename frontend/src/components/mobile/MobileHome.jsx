@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import PlayingCard from '../game/PlayingCard';
 import { useAuth } from '../../context/AuthContext';
+import { useSound } from '../../context/SoundContext';
 
 const Modes = [
   {
@@ -57,6 +58,7 @@ const fadeUp = {
 
 export default function MobileHome() {
   const { profile, stats } = useAuth();
+  const { playSound } = useSound();
   const username = profile?.username || 'Player';
   const tier = stats?.tier || 'Silver';
   const rp = profile?.rp ?? 1000;
@@ -86,7 +88,7 @@ export default function MobileHome() {
       </motion.div>
 
       <motion.div variants={fadeUp} initial="hidden" animate="show" custom={2}>
-        <Link to="/play" className="mhome__quick">
+        <Link to="/game?quick=1" className="mhome__quick" onClick={() => playSound('deal')}>
           <div className="mhome__quick-hud">
             <span><span className="live-dot" /> QUICK MATCH</span>
             <em>01</em>

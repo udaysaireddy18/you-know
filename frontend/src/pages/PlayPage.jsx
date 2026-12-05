@@ -226,7 +226,7 @@ export default function PlayPage() {
   };
 
   return (
-    <div className="page">
+    <div className="page page--play">
       <BackgroundFX variant="inner" />
       <SiteHeader variant="inner" />
       <PageHeader

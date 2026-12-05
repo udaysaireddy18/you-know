@@ -133,6 +133,7 @@ export default function PlayingCard({
   style,
   onClick,
   disabled = false,
+  onBlocked,
   selected = false,
   playable = false,
   layoutId,
@@ -141,6 +142,9 @@ export default function PlayingCard({
   ...rest
 }) {
   const Comp = as === 'button' ? motion.button : motion.div;
+  // Phones keep unplayable cards tappable so the table can answer with a
+  // shake and a tone instead of silently ignoring the touch.
+  const inert = disabled && !onBlocked;
   const label = faceDown
     ? 'Face-down card'
     : `${COLOR_LABEL[color] || color} ${VALUE_LABEL[value] || value}`;
@@ -151,8 +155,9 @@ export default function PlayingCard({
       type={as === 'button' ? 'button' : undefined}
       className={`pcard pcard--${size} ${playable ? 'is-playable' : ''} ${selected ? 'is-selected' : ''} ${disabled ? 'is-disabled' : ''} ${className}`}
       style={style}
-      onClick={onClick}
-      disabled={as === 'button' ? disabled : undefined}
+      onClick={disabled && onBlocked ? onBlocked : onClick}
+      disabled={as === 'button' ? inert : undefined}
+      aria-disabled={disabled || undefined}
       aria-label={ariaLabel || label}
       whileHover={onClick && !disabled ? { y: -14, rotateX: -4, scale: 1.03 } : undefined}
       whileTap={onClick && !disabled ? { scale: 0.97 } : undefined}

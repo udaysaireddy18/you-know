@@ -35,15 +35,27 @@ export function SoundProvider({ children }) {
     try { localStorage.setItem('yk_volume', String(volume)); } catch { /* ignore */ }
   }, [volume]);
 
-  // Music only starts after a genuine user gesture.
+  // The first real gesture unlocks WebAudio on iOS/Android. Without this,
+  // anything played from a timer (AI turns, round start) stays silent.
   useEffect(() => {
     const markInteraction = () => {
       interacted.current = true;
+      audio.ensure();
       if (musicOn) audio.startMusic();
     };
-    window.addEventListener('pointerdown', markInteraction, { once: true });
-    return () => window.removeEventListener('pointerdown', markInteraction);
+    const events = ['pointerdown', 'touchend', 'keydown'];
+    events.forEach((name) => window.addEventListener(name, markInteraction, { once: true }));
+    return () => events.forEach((name) => window.removeEventListener(name, markInteraction));
   }, [musicOn]);
+
+  // Mobile browsers suspend audio when the tab is backgrounded.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') audio.resume();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, []);
 
   useEffect(() => {
     try { localStorage.setItem('yk_music', String(musicOn)); } catch { /* ignore */ }

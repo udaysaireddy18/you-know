@@ -32,6 +32,11 @@ class AudioEngine {
     return this.ctx;
   }
 
+  /** Mobile browsers suspend the context when the tab is backgrounded. */
+  resume() {
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  }
+
   setVolume(v) {
     this.volume = Math.max(0, Math.min(1, v));
     if (this.master) this.master.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.05);
@@ -119,6 +124,16 @@ class AudioEngine {
       case 'notify':
         this.tone({ freq: 880, type: 'sine', dur: 0.1, gain: 0.05 });
         this.tone({ freq: 1320, type: 'sine', dur: 0.14, gain: 0.04, delay: 0.08 });
+        break;
+      case 'turn':
+        this.tone({ freq: 523, type: 'triangle', dur: 0.1, gain: 0.045 });
+        this.tone({ freq: 784, type: 'triangle', dur: 0.18, gain: 0.045, delay: 0.09 });
+        break;
+      case 'tick':
+        this.tone({ freq: 1180, type: 'square', dur: 0.035, gain: 0.025 });
+        break;
+      case 'reject':
+        this.tone({ freq: 200, type: 'triangle', dur: 0.08, gain: 0.035, slide: 150 });
         break;
       default:
         break;

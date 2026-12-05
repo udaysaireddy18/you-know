@@ -709,7 +709,31 @@
 
 /* ---------- Compact mode picker on inner play page ---------- */
 @media (max-width: 720px) {
+  .page--play .page-head { padding: calc(var(--nav-h) + 8px) 0 14px; }
+  .page--play .page-head__inner { max-width: none; }
+  .page--play .page-head__back { margin-bottom: 10px; font-size: 0.54rem; letter-spacing: 0.14em; }
+  .page--play .page-head .eyebrow { margin-bottom: 7px; font-size: 0.44rem; }
+  .page--play .page-head__title { font-size: clamp(1.28rem, 6.4vw, 1.7rem); line-height: 1.08; }
+  .page--play .page-head__copy { display: none; }
+
   .playpage { padding-top: 16px; padding-bottom: 24px; gap: 14px; }
+
+  /* The decorative mode summary costs a full screen on a phone. */
+  .playpage .setup__aside { display: none; }
+
+  /* `overflow: hidden` on the desktop card would trap the sticky CTA. */
+  .page--play .setup { overflow: visible; }
+
+  /* Keep the primary CTA within thumb reach while scrolling the form. */
+  .setup__body > .btn-primary.btn-lg.btn-block {
+    position: sticky;
+    bottom: calc(94px + env(safe-area-inset-bottom));
+    z-index: 6;
+    box-shadow:
+      0 18px 40px rgba(0, 0, 0, 0.55),
+      0 0 0 1px rgba(255, 255, 255, 0.07),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
 
   .playpage__modes {
     grid-template-columns: repeat(3, 1fr);

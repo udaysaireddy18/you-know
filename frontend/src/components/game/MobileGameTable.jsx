@@ -151,13 +151,45 @@ export default function MobileGameTable({
   onClearError,
   onCopyCode,
 }) {
-  const { soundOn, musicOn, volume, toggleSound, toggleMusic, setVolume } = useSound();
+  const { soundOn, musicOn, volume, toggleSound, toggleMusic, setVolume, playSound } = useSound();
   const { hapticsOn, toggleHaptics, buzz } = useHaptics();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [banner, setBanner] = useState(null);
   const [drawPulse, setDrawPulse] = useState(0);
   const previousTurn = useRef(null);
+  const dealtRef = useRef(false);
+  const tickRef = useRef(null);
+  const resultRef = useRef(null);
+
+  // Keep the phone awake while a live round is on screen.
+  useEffect(() => {
+    let lock = null;
+    let disposed = false;
+    const acquire = async () => {
+      if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+      try {
+        lock = await navigator.wakeLock.request('screen');
+      } catch { /* unsupported or denied — the match still works */ }
+    };
+    acquire();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && !disposed) acquire();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      disposed = true;
+      document.removeEventListener('visibilitychange', onVisible);
+      try { lock?.release?.(); } catch { /* ignore */ }
+    };
+  }, []);
+
+  // Deal sound once when the table appears (after the start gesture unlocked audio).
+  useEffect(() => {
+    if (dealtRef.current) return;
+    dealtRef.current = true;
+    playSound('deal');
+  }, [playSound]);
 
   const players = view?.players || [];
   const selfIndex = Math.max(0, players.findIndex((player) => player.id === selfId));
@@ -227,6 +259,7 @@ export default function MobileGameTable({
     }
     if (previousTurn.current === turnId) return undefined;
     previousTurn.current = turnId;
+    tickRef.current = null;
     const player = players.find((entry) => entry.id === turnId);
     const yours = turnId === selfId;
     // Rival turns are already obvious from the seat rail. Only announce your
@@ -240,10 +273,39 @@ export default function MobileGameTable({
       name: player?.name || 'Rival',
       yours,
     });
+    playSound('turn');
     buzz(yours ? [10, 22, 14] : 6);
-    const timer = setTimeout(() => setBanner(null), 750);
+    const timer = setTimeout(() => setBanner(null), 900);
     return () => clearTimeout(timer);
-  }, [view?.turnPlayerId, view?.status, selfId, players, buzz]);
+  }, [view?.turnPlayerId, view?.status, selfId, players, buzz, playSound]);
+
+  // Online tables have a clock. Give the last five seconds a ticking pulse
+  // so the player can feel the pressure without looking up.
+  useEffect(() => {
+    if (!clock || !isYourTurn || !clock.urgent) return;
+    if (tickRef.current === clock.remaining) return;
+    tickRef.current = clock.remaining;
+    playSound('tick');
+    buzz(5);
+  }, [clock?.remaining, clock?.urgent, isYourTurn, playSound, buzz]);
+
+  // Confirmation the round is done, with a bigger pattern for a match win.
+  useEffect(() => {
+    const status = view?.status;
+    if (status !== 'round_over' && status !== 'match_over') {
+      resultRef.current = null;
+      return;
+    }
+    const key = `${status}_${view?.roundNumber}_${view?.matchWinnerId || ''}`;
+    if (resultRef.current === key) return;
+    resultRef.current = key;
+    if (status === 'match_over') {
+      const won = view?.matchWinnerId === selfId;
+      buzz(won ? [24, 40, 24, 40, 90] : [80, 60, 80]);
+    } else {
+      buzz([18, 36, 18]);
+    }
+  }, [view?.status, view?.roundNumber, view?.matchWinnerId, selfId, buzz]);
 
   useEffect(() => {
     if (!fx) return;
@@ -574,6 +636,7 @@ export default function MobileGameTable({
           hasDrawn={Boolean(selfMeta?.canPass)}
           drawnCardId={view?.drawnCardId}
           onPlay={playNow}
+          onReject={() => { playSound('reject'); buzz([12, 28, 12]); }}
           busy={busy}
         />
       </motion.div>

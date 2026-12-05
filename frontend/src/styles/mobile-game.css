@@ -61,6 +61,20 @@
   100% { opacity: 0; transform: scale(1.5); }
 }
 
+@keyframes yaReject {
+  0%, 100% { translate: 0 0; }
+  18% { translate: -7px 0; }
+  38% { translate: 6px 0; }
+  58% { translate: -4px 0; }
+  78% { translate: 3px 0; }
+}
+
+@keyframes yaConfetti {
+  0% { opacity: 0; transform: translate3d(0, -40%, 0) rotate(0deg) scale(0.7); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--drift, 12px), 72vh, 0) rotate(560deg) scale(1); }
+}
+
 @media (max-width: 720px) {
   .mgame {
     position: relative;
@@ -81,6 +95,11 @@
     --mg-muted: #aaa5cb;
     --mg-dim: #777295;
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    overscroll-behavior: none;
   }
 
   /* ---------------------------------------------------------
@@ -1187,6 +1206,11 @@
   .mhand__slot.is-playable:active { translate: 0 -3px; }
   .mhand__slot.is-playable:active .pcard { scale: 0.97; }
 
+  .mhand__slot.is-reject { animation: yaReject 0.4s ease; }
+  .mhand__slot.is-reject .pcard__face {
+    box-shadow: 0 0 0 1.5px rgba(255, 77, 109, 0.7), 0 16px 26px rgba(0, 0, 0, 0.5);
+  }
+
   .mhand__tag {
     position: absolute;
     top: 0;
@@ -1462,14 +1486,16 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
     font-family: var(--font-display);
     font-size: 0.4rem;
     letter-spacing: 0.14em;
     color: var(--mg-muted);
   }
 
-  .mgame__sheet-volume b { color: var(--cyan); font-size: 0.44rem; }
-  .mgame__sheet-volume input { width: 100%; accent-color: var(--cyan); }
+  .mgame__sheet-volume b { flex: none; color: var(--cyan); font-size: 0.44rem; }
+  .mgame__sheet-volume input { display: block; width: 100%; margin: 0; accent-color: var(--cyan); }
 
   .mgame__sheet-leave {
     min-height: 44px;
@@ -1629,6 +1655,33 @@
   .mgame .result__points b { font-size: 1.15rem; }
   .mgame .result__actions { gap: 7px; }
   .mgame .result__actions .btn { flex: 1 1 140px; min-height: 40px; font-size: 0.52rem; }
+
+  .mgame .result__confetti {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .mgame .result__confetti i {
+    position: absolute;
+    top: -6%;
+    left: calc((var(--i, 0) * 3.7%) + 1%);
+    width: 6px;
+    height: 11px;
+    border-radius: 2px;
+    background: var(--cyan);
+    opacity: 0;
+    animation: yaConfetti 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+    animation-delay: calc(var(--i, 0) * 0.045s);
+  }
+
+  .mgame .result__confetti i:nth-child(4n + 1) { background: var(--purple); }
+  .mgame .result__confetti i:nth-child(4n + 2) { background: var(--magenta); width: 5px; height: 8px; }
+  .mgame .result__confetti i:nth-child(4n + 3) { background: var(--amber); }
+  .mgame .result__confetti i:nth-child(4n + 4) { background: var(--green); width: 7px; height: 7px; border-radius: 50%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import PlayingCard from './PlayingCard';
 import { sortHand } from '../../../../shared/constants.js';
@@ -34,9 +34,13 @@ export default function MobileHand({
   hasDrawn = false,
   drawnCardId = null,
   onPlay,
+  onReject,
   busy = false,
 }) {
   const [sorted, setSorted] = useState(true);
+  const [rejectId, setRejectId] = useState(null);
+  const rejectTimer = useRef(null);
+  const railRef = useRef(null);
   const viewport = useViewportWidth();
   const cards = useMemo(() => (sorted ? sortHand(hand) : hand), [hand, sorted]);
   const playableSet = useMemo(() => new Set(playableIds), [playableIds]);
@@ -47,6 +51,30 @@ export default function MobileHand({
     ? CARD_WIDTH
     : Math.max(34, Math.min(82, (available - CARD_WIDTH) / (cards.length - 1)));
   const overlap = cards.length <= 1 ? 0 : step - CARD_WIDTH;
+
+  useEffect(() => () => clearTimeout(rejectTimer.current), []);
+
+  // A rejected tap gets a short shake so the table always answers the touch.
+  const rejectCard = (card) => {
+    setRejectId(card.id);
+    onReject?.(card);
+    clearTimeout(rejectTimer.current);
+    rejectTimer.current = setTimeout(() => setRejectId(null), 420);
+  };
+
+  // When a card is drawn it can land outside the rail on long hands.
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!drawnCardId || !rail) return;
+    const slot = [...rail.querySelectorAll('.mhand__slot')]
+      .find((node) => node.dataset.cardId === drawnCardId);
+    if (!slot) return;
+    const railBox = rail.getBoundingClientRect();
+    const slotBox = slot.getBoundingClientRect();
+    const target = rail.scrollLeft + (slotBox.left - railBox.left)
+      - (rail.clientWidth - slotBox.width) / 2;
+    rail.scrollTo?.({ left: Math.max(0, target), behavior: 'smooth' });
+  }, [drawnCardId]);
 
   return (
     <section className={`mhand ${canAct ? 'is-active' : ''}`} aria-label="Your hand">
@@ -70,7 +98,7 @@ export default function MobileHand({
         </button>
       </div>
 
-      <div className="mhand__rail">
+      <div className="mhand__rail" ref={railRef}>
         <div
           className="mhand__cards"
           style={{
@@ -86,7 +114,8 @@ export default function MobileHand({
                 <motion.div
                   key={card.id}
                   layout
-                  className={`mhand__slot ${isDrawn ? 'is-drawn' : ''} ${playable ? 'is-playable' : ''}`}
+                  data-card-id={card.id}
+                  className={`mhand__slot ${isDrawn ? 'is-drawn' : ''} ${playable ? 'is-playable' : ''} ${rejectId === card.id ? 'is-reject' : ''}`}
                   initial={{ opacity: 0, y: 26, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -24, scale: 0.94 }}
@@ -109,6 +138,7 @@ export default function MobileHand({
                     size="md"
                     playable={playable}
                     disabled={!playable || busy}
+                    onBlocked={!playable && !busy && canAct ? () => rejectCard(card) : undefined}
                     onClick={playable ? () => onPlay?.(card) : undefined}
                     ariaLabel={`${playable ? 'Play' : 'Cannot play'} ${card.color} ${card.value}`}
                   />
