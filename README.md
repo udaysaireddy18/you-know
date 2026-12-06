@@ -232,3 +232,4 @@ Point your reverse proxy at `http://127.0.0.1:3001`. Keep WebSocket upgrade supp
 - The Vite build emits a chunk-size warning (single ~591 kB JS bundle). It is informational; the build and runtime are healthy.
 - In-memory arena data resets on backend restart. This is by design for a database-free deployment.
 - Browser verification covered landing, play setup, profile, solo, local pass-and-play, online room creation/join/readiness/start/gameplay/reconnect/leave, and the status/privacy/terms routes.
+"# youknow" 
