@@ -14,7 +14,6 @@ import InfoPage from './pages/InfoPage';
 import SiteHeader from './components/layout/SiteHeader';
 import Footer from './components/layout/Footer';
 import BackgroundFX from './components/landing/BackgroundFX';
-import MobileDock from './components/mobile/MobileDock';
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -85,7 +84,6 @@ export default function App() {
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </motion.div>
-        <MobileDock />
       </AuthProvider>
     </SoundProvider>
   );

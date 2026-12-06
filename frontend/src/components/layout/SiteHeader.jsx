@@ -66,7 +66,36 @@ export default function SiteHeader({ variant = 'landing' }) {
           >
             <SoundIcon muted={!soundOn} />
           </button>
-          <Link to="/profile" className="icon-btn" aria-label="Your profile" title="Profile">
+          <Link
+            to="/leaderboard"
+            className={`icon-btn site-header__mobile-only ${location.pathname === '/leaderboard' ? 'is-active' : ''}`}
+            aria-label="Leaderboard"
+            title="Leaderboard"
+            aria-current={location.pathname === '/leaderboard' ? 'page' : undefined}
+          >
+            <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M8 4h8v5a4 4 0 0 1-8 0V4Z" />
+              <path d="M8 5H4v2a4 4 0 0 0 4 4M16 5h4v2a4 4 0 0 1-4 4M12 13v4M8 21h8M9.5 17h5V21h-5z" />
+            </svg>
+          </Link>
+          <Link
+            to="/play"
+            className={`icon-btn site-header__mobile-only site-header__play ${location.pathname === '/play' || location.pathname === '/game' ? 'is-active' : ''}`}
+            aria-label="Play"
+            title="Play"
+            aria-current={location.pathname === '/play' || location.pathname === '/game' ? 'page' : undefined}
+          >
+            <svg className="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.2v13.6L19 12 8 5.2Z" />
+            </svg>
+          </Link>
+          <Link
+            to="/profile"
+            className={`icon-btn site-header__profile ${location.pathname === '/profile' ? 'is-active' : ''}`}
+            aria-label="Your profile"
+            title="Profile"
+            aria-current={location.pathname === '/profile' ? 'page' : undefined}
+          >
             <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
               <circle cx="12" cy="8" r="3.6" />
               <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
