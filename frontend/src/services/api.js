@@ -1,4 +1,10 @@
-const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+import { SOCKET_URL } from './socket';
+
+// On the static build the API lives on the arena host, not the Pages origin.
+const API_BASE = (
+  import.meta.env.VITE_API_URL
+  || (import.meta.env.VITE_SOCKET_URL ? SOCKET_URL : '')
+).replace(/\/$/, '');
 
 async function request(path, options = {}) {
   const controller = new AbortController();

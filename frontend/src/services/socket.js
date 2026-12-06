@@ -1,21 +1,53 @@
 import { io } from 'socket.io-client';
 
 // Same-origin by default: Vite proxies `/socket.io` to the API in development,
-// and the Node server can serve the production build directly.
+// and a hosted build points VITE_SOCKET_URL at the arena service.
 const SOCKET_URL = (import.meta.env.VITE_SOCKET_URL || window.location.origin).replace(/\/$/, '');
 
+const LOCAL_HOSTS = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|10\.0\.2\.2|\[::1\])$/i;
+export const IS_LOCAL_HOST = typeof window !== 'undefined' && LOCAL_HOSTS.test(window.location.hostname);
+
 let socket = null;
+let wakePromise = null;
+
+/**
+ * Free-hosted API instances go to sleep when idle. Warm the service with a
+ * cheap health request before opening the socket so the first room action does
+ * not time out while the instance boots.
+ */
+export function wakeArena() {
+  if (IS_LOCAL_HOST) return Promise.resolve(true);
+  if (wakePromise) return wakePromise;
+
+  wakePromise = (async () => {
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20_000);
+      try {
+        const res = await fetch(`${SOCKET_URL}/api/health`, { signal: controller.signal, cache: 'no-store' });
+        if (res.ok) return true;
+      } catch {
+        // Cold start or offline — retry while the host wakes up.
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    return false;
+  })().finally(() => { wakePromise = null; });
+
+  return wakePromise;
+}
 
 export function getSocket() {
   if (!socket) {
     socket = io(SOCKET_URL, {
-      autoConnect: true,
+      autoConnect: false,
       transports: ['websocket', 'polling'],
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 800,
       reconnectionDelayMax: 4000,
-      timeout: 12_000,
+      timeout: 45_000,
     });
   }
   return socket;
@@ -29,14 +61,15 @@ export function refreshSocketAuth() {
   if (wasConnected || socket.active) socket.connect();
 }
 
-export function request(event, payload = {}) {
+export async function request(event, payload = {}) {
   const s = getSocket();
+  if (!s.connected) {
+    await wakeArena();
+    // Socket.IO queues emits while reconnecting; give it a fair chance.
+    s.connect();
+  }
   return new Promise((resolve, reject) => {
-    if (!s.connected) {
-      // Socket.IO queues emits while reconnecting; give it a fair chance.
-      s.connect();
-    }
-    const timeout = setTimeout(() => reject(new Error('The arena server did not respond. Check your connection.')), 12_000);
+    const timeout = setTimeout(() => reject(new Error('The arena server did not respond. Check your connection.')), 20_000);
     s.emit(event, payload, (res) => {
       clearTimeout(timeout);
       if (!res || res.ok === false) {

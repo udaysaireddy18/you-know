@@ -9,6 +9,7 @@ import { useSound } from '../context/SoundContext';
 import { useAuth } from '../context/AuthContext';
 import useLocalGame from '../game/useLocalGame';
 import useOnlineRoom from '../game/useOnlineRoom';
+import { IS_LOCAL_HOST } from '../services/socket';
 
 const SETUP_KEY = 'yk_game_setup';
 const INTENT_KEY = 'yk_online_intent';
@@ -344,7 +345,11 @@ function OnlineGame() {
           <span className="eyebrow">Connection error</span>
           <h1 className="font-display">THE ARENA IS <span className="gradient-text">OFFLINE.</span></h1>
           <p>{error}</p>
-          <p className="game-empty__hint">Online play needs the backend running. From the project root, run <code>npm run dev</code>.</p>
+          <p className="game-empty__hint">
+            {IS_LOCAL_HOST
+              ? <>Online play needs the backend running. From the project root, run <code>npm run dev</code>.</>
+              : 'The hosted arena server may still be waking up. Wait a few seconds, then hit retry.'}
+          </p>
           <div className="game-empty__actions">
             <Link to="/play" className="btn btn-primary">Back to modes</Link>
             <button type="button" className="btn btn-ghost" onClick={() => window.location.reload()}>Retry</button>

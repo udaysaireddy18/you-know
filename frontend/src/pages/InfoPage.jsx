@@ -5,6 +5,7 @@ import Footer from '../components/layout/Footer';
 import BackgroundFX from '../components/landing/BackgroundFX';
 import PageHeader from '../components/layout/PageHeader';
 import { API_BASE } from '../services/api';
+import { IS_LOCAL_HOST } from '../services/socket';
 
 const PAGE_COPY = {
   status: {
@@ -108,7 +109,9 @@ function StatusPanel() {
               ? 'Contacting the game server and reading the latest arena totals.'
               : online
                 ? `${result.stats?.playersOnline?.toLocaleString?.() || 'Live'} players online · ${result.stats?.roomsLive ?? 0} live rooms · API uptime ${Math.floor(result.api?.uptime || 0)}s.`
-                : `${result.error} Start the backend with npm run dev, then retry.`}
+                : IS_LOCAL_HOST
+                  ? `${result.error} Start the backend with npm run dev, then retry.`
+                  : `${result.error} The hosted arena server may be waking up — retry in a few seconds.`}
           </p>
         </div>
         <div className="status-summary__actions">

@@ -7,6 +7,7 @@ import BackgroundFX from '../components/landing/BackgroundFX';
 import PageHeader from '../components/layout/PageHeader';
 import PlayingCard from '../components/game/PlayingCard';
 import { AVATARS } from '../services/profile';
+import { IS_LOCAL_HOST } from '../services/socket';
 import { useAuth } from '../context/AuthContext';
 import { useSound } from '../context/SoundContext';
 
@@ -518,7 +519,9 @@ export default function PlayPage() {
                 </div>
 
                 <div className="setup__notice">
-                  Online play needs the arena server running (<code>npm run dev</code> starts both). If nobody is online, add bots from the lobby.
+                  {IS_LOCAL_HOST
+                    ? <>Online play needs the arena server running (<code>npm run dev</code> starts both). If nobody is online, add bots from the lobby.</>
+                    : 'Online rooms use the hosted arena server. If it has gone to sleep, the first connection can take up to a minute.'}
                 </div>
               </div>
             )}

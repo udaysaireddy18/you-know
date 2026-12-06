@@ -38,6 +38,7 @@ jobs:
         run: npm run build --prefix frontend
         env:
           VITE_SOCKET_URL: ${{ vars.VITE_SOCKET_URL }}
+          VITE_API_URL: ${{ vars.VITE_SOCKET_URL }}
 
       - name: Add SPA fallback for deep links
         run: cp frontend/dist/index.html frontend/dist/404.html

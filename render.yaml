@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: youknow-arena
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: CLIENT_ORIGIN
+        value: https://youknow.udaysaireddy.dev,https://udaysaireddy18.github.io

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getSocket, online } from '../services/socket';
+import { getSocket, online, wakeArena, IS_LOCAL_HOST } from '../services/socket';
 
 const TOKEN_KEY = 'yk_room_session';
 
@@ -59,7 +59,9 @@ export default function useOnlineRoom({ onEvent } = {}) {
     const handleDisconnect = () => setStatus('reconnecting');
     const handleConnectError = () => {
       setStatus('disconnected');
-      setError('Cannot reach the arena server. Is the backend running?');
+      setError(IS_LOCAL_HOST
+        ? 'Cannot reach the arena server. Is the backend running?'
+        : 'The arena server is waking up. Give it a moment, then retry.');
     };
     const handleState = (next) => {
       setState(next);
@@ -88,10 +90,20 @@ export default function useOnlineRoom({ onEvent } = {}) {
     socket.on('room:error', handleError);
     socket.on('room:closed', handleClosed);
 
-    if (socket.connected) handleConnect();
-    else if (!socket.active) socket.connect();
+    let cancelled = false;
+    if (socket.connected) {
+      handleConnect();
+    } else {
+      setStatus('connecting');
+      // Warm a sleeping host before opening the socket (no-op in local dev).
+      wakeArena().finally(() => {
+        if (cancelled) return;
+        socket.connect();
+      });
+    }
 
     return () => {
+      cancelled = true;
       socket.off('connect', handleConnect);
       socket.off('disconnect', handleDisconnect);
       socket.off('connect_error', handleConnectError);
