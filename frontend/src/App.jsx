@@ -55,6 +55,9 @@ export default function App() {
   useEffect(() => {
     if (!booting) return undefined;
     const t = setTimeout(() => {
+      // Release the boot overlay's hit area before its fade-out so an early
+      // tap on a phone is not swallowed by a nearly invisible layer.
+      document.documentElement.classList.add('boot-done');
       setBooting(false);
       try { sessionStorage.setItem('yk_booted', '1'); } catch { /* ignore */ }
     }, 1350);

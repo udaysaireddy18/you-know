@@ -205,6 +205,12 @@ function OnlineGame() {
   const [retrying, setRetrying] = useState(false);
   const startedRef = useRef(false);
   const recordedRef = useRef(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
 
   const handleEvent = useCallback((event) => {
     setFx({
@@ -242,7 +248,6 @@ function OnlineGame() {
     const intent = readJson(INTENT_KEY);
     if (!intent || hasSession) return;
     startedRef.current = true;
-    let cancelled = false;
 
     // A free-tier host can still be booting when the first request fires, so
     // retry transient join/create failures instead of dropping the player out.
@@ -257,19 +262,19 @@ function OnlineGame() {
             return;
           } catch (err) {
             const retryable = /did not respond|arena server|timed out|timeout|network|fetch|waking/i.test(err?.message || '');
-            if (cancelled || !retryable || attempt === 3) throw err;
+            if (!mountedRef.current || !retryable || attempt === 3) throw err;
             await new Promise((resolve) => setTimeout(resolve, 2_500 * (attempt + 1)));
           }
         }
       } finally {
-        if (!cancelled) setRetrying(false);
+        if (mountedRef.current) setRetrying(false);
       }
     };
 
     runIntent().catch(() => {
-      if (!cancelled) startedRef.current = false;
+      // Keep startedRef latched so a late socket status change cannot restart
+      // the same join in a loop. The error screen's Retry reloads and retries.
     });
-    return () => { cancelled = true; };
   }, [status, createRoom, joinRoom]);
 
   useEffect(() => {
