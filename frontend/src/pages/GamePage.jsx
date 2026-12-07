@@ -367,18 +367,25 @@ function OnlineGame() {
   }
 
   if (!state && error) {
+    const roomIssue = /not found|check the code|room is full|already started|already in|left this room|invalid/i.test(error);
     return (
       <div className="page">
         <BackgroundFX variant="inner" />
         <SiteHeader variant="inner" />
         <main className="container game-empty">
-          <span className="eyebrow">Connection error</span>
-          <h1 className="font-display">THE ARENA IS <span className="gradient-text">OFFLINE.</span></h1>
+          <span className="eyebrow">{roomIssue ? 'Could not join' : 'Connection error'}</span>
+          <h1 className="font-display">
+            {roomIssue
+              ? <>THIS TABLE <span className="gradient-text">ISN&apos;T OPEN.</span></>
+              : <>THE ARENA IS <span className="gradient-text">OFFLINE.</span></>}
+          </h1>
           <p>{error}</p>
           <p className="game-empty__hint">
-            {IS_LOCAL_HOST
-              ? <>Online play needs the backend running. From the project root, run <code>npm run dev</code>.</>
-              : 'The hosted arena server may still be waking up. Wait a few seconds, then hit retry.'}
+            {roomIssue
+              ? 'Check the code with your host, or head back and create a fresh room.'
+              : IS_LOCAL_HOST
+                ? <>Online play needs the backend running. From the project root, run <code>npm run dev</code>.</>
+                : 'The hosted arena server may still be waking up. Wait a few seconds, then hit retry.'}
           </p>
           <div className="game-empty__actions">
             <Link to="/play" className="btn btn-primary">Back to modes</Link>
