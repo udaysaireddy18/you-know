@@ -13,6 +13,14 @@
     radial-gradient(60% 50% at 50% 40%, rgba(136, 85, 255, 0.16), transparent 70%),
     #06070f;
   overflow: hidden;
+  /* The boot overlay fades for half a second after the app is ready. Stop it
+     swallowing early taps (common on phones) the moment the boot timer ends. */
+  animation: loadingRelease 1.35s step-end forwards;
+}
+
+@keyframes loadingRelease {
+  from { pointer-events: auto; }
+  to { pointer-events: none; }
 }
 
 .loading-screen__grid {

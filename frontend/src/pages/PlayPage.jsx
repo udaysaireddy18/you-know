@@ -501,7 +501,12 @@ export default function PlayPage() {
                         </select>
                       </label>
                     </div>
-                    <button type="button" className="btn btn-primary btn-block" onClick={createRoom}>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-block"
+                      onPointerDown={(e) => e.preventDefault()}
+                      onClick={createRoom}
+                    >
                       Create room
                     </button>
                   </div>
@@ -531,7 +536,11 @@ export default function PlayPage() {
                           spellCheck="false"
                         />
                       </label>
-                      <button type="submit" className="btn btn-cyan btn-block">
+                      <button
+                        type="submit"
+                        className="btn btn-cyan btn-block"
+                        onPointerDown={(e) => e.preventDefault()}
+                      >
                         Join room
                       </button>
                     </form>

@@ -202,6 +202,7 @@ function OnlineGame() {
   const [fx, setFx] = useState(null);
   const [pendingWild, setPendingWild] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [retrying, setRetrying] = useState(false);
   const startedRef = useRef(false);
   const recordedRef = useRef(false);
 
@@ -246,17 +247,22 @@ function OnlineGame() {
     // A free-tier host can still be booting when the first request fires, so
     // retry transient join/create failures instead of dropping the player out.
     const runIntent = async () => {
-      for (let attempt = 0; attempt < 4; attempt += 1) {
-        try {
-          if (intent.action === 'create') await createRoom(intent.payload);
-          else await joinRoom(intent.payload);
-          try { sessionStorage.removeItem(INTENT_KEY); } catch { /* ignore */ }
-          return;
-        } catch (err) {
-          const retryable = /did not respond|arena server|timed out|timeout|network|fetch|waking/i.test(err?.message || '');
-          if (cancelled || !retryable || attempt === 3) throw err;
-          await new Promise((resolve) => setTimeout(resolve, 2_500 * (attempt + 1)));
+      setRetrying(true);
+      try {
+        for (let attempt = 0; attempt < 4; attempt += 1) {
+          try {
+            if (intent.action === 'create') await createRoom(intent.payload);
+            else await joinRoom(intent.payload);
+            try { sessionStorage.removeItem(INTENT_KEY); } catch { /* ignore */ }
+            return;
+          } catch (err) {
+            const retryable = /did not respond|arena server|timed out|timeout|network|fetch|waking/i.test(err?.message || '');
+            if (cancelled || !retryable || attempt === 3) throw err;
+            await new Promise((resolve) => setTimeout(resolve, 2_500 * (attempt + 1)));
+          }
         }
+      } finally {
+        if (!cancelled) setRetrying(false);
       }
     };
 
@@ -349,13 +355,13 @@ function OnlineGame() {
     );
   }
 
-  if (!state && !error) {
+  if (!state && (retrying || !error || status === 'connecting' || status === 'reconnecting')) {
     return (
       <LoadingTable
         label={IS_LOCAL_HOST ? 'Linking to the arena…' : 'Waking the arena server…'}
-        detail={IS_LOCAL_HOST
+        detail={error || (IS_LOCAL_HOST
           ? 'Negotiating a private, server-authoritative room.'
-          : 'The free arena server may be asleep. The first connection can take up to a minute — hold tight.'}
+          : 'The free arena server may be asleep. The first connection can take up to a minute — hold tight, we retry automatically.')}
       />
     );
   }

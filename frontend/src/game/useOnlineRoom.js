@@ -37,10 +37,20 @@ export default function useOnlineRoom({ onEvent } = {}) {
   useEffect(() => {
     const socket = getSocket();
     socketRef.current = socket;
+    let downTimer = null;
+
+    const clearDownTimer = () => {
+      if (downTimer) {
+        clearTimeout(downTimer);
+        downTimer = null;
+      }
+    };
 
     const handleConnect = async () => {
+      clearDownTimer();
       setStatus('connected');
       setClosed(false);
+      setError('');
       const session = sessionRef.current;
       if (session?.code && session?.token && !state) {
         try {
@@ -58,10 +68,22 @@ export default function useOnlineRoom({ onEvent } = {}) {
     };
     const handleDisconnect = () => setStatus('reconnecting');
     const handleConnectError = () => {
-      setStatus('disconnected');
       setError(IS_LOCAL_HOST
         ? 'Cannot reach the arena server. Is the backend running?'
-        : 'The arena server is waking up. Give it a moment, then retry.');
+        : 'The arena server is waking up. Give it a moment — we retry automatically.');
+      if (IS_LOCAL_HOST) {
+        setStatus('disconnected');
+        return;
+      }
+      // A sleeping free-tier host rejects the first handshakes while it boots.
+      // Keep retrying instead of throwing the player onto an error screen.
+      setStatus('reconnecting');
+      if (!downTimer) {
+        downTimer = setTimeout(() => {
+          downTimer = null;
+          setStatus('disconnected');
+        }, 100_000);
+      }
     };
     const handleState = (next) => {
       setState(next);
@@ -104,6 +126,7 @@ export default function useOnlineRoom({ onEvent } = {}) {
 
     return () => {
       cancelled = true;
+      clearDownTimer();
       socket.off('connect', handleConnect);
       socket.off('disconnect', handleDisconnect);
       socket.off('connect_error', handleConnectError);

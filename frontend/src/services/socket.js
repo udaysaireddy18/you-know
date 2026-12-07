@@ -46,7 +46,10 @@ export function getSocket() {
   if (!socket) {
     socket = io(SOCKET_URL, {
       autoConnect: false,
-      transports: ['websocket', 'polling'],
+      // Start on HTTP polling, then upgrade. Mobile carriers and in-app
+      // browsers frequently stall the raw WebSocket handshake, which made
+      // joining from a phone appear to hang.
+      transports: ['polling', 'websocket'],
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 800,

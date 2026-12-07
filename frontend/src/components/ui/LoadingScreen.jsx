@@ -5,7 +5,7 @@ export default function LoadingScreen({ label = 'Entering the arena' }) {
   return (
     <motion.div
       className="loading-screen"
-      exit={{ opacity: 0, filter: 'blur(8px)' }}
+      exit={{ opacity: 0, filter: 'blur(8px)', pointerEvents: 'none' }}
       transition={{ duration: 0.5 }}
       role="status"
       aria-live="polite"
