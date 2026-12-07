@@ -1,0 +1,25 @@
+name: Keep the arena awake
+
+on:
+  schedule:
+    # Render's free tier sleeps after 15 minutes of inactivity. A 12-minute
+    # heartbeat keeps the hosted arena warm without extra instance hours.
+    - cron: '*/12 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping the arena health endpoint
+        env:
+          ARENA_URL: ${{ vars.VITE_SOCKET_URL }}
+        run: |
+          if [ -z "$ARENA_URL" ]; then
+            echo "VITE_SOCKET_URL is not configured; skipping."
+            exit 0
+          fi
+          curl -fsS --retry 3 --retry-delay 5 --max-time 90 "$ARENA_URL/api/health"

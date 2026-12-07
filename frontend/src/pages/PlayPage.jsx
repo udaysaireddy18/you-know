@@ -7,7 +7,7 @@ import BackgroundFX from '../components/landing/BackgroundFX';
 import PageHeader from '../components/layout/PageHeader';
 import PlayingCard from '../components/game/PlayingCard';
 import { AVATARS } from '../services/profile';
-import { IS_LOCAL_HOST } from '../services/socket';
+import { IS_LOCAL_HOST, wakeArena } from '../services/socket';
 import { useAuth } from '../context/AuthContext';
 import { useSound } from '../context/SoundContext';
 
@@ -121,6 +121,17 @@ export default function PlayPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.username]);
 
+  // Start waking a sleeping free-tier host while the player fills the form.
+  useEffect(() => {
+    if (mode === 'online') wakeArena();
+  }, [mode]);
+
+  const blurActive = () => {
+    if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  };
+
   const personas = useMemo(() => AI_PERSONAS.map((p) => ({
     ...p,
     id: `${p.id}_${difficulty}`,
@@ -177,6 +188,7 @@ export default function PlayPage() {
 
   const createRoom = () => {
     setError('');
+    blurActive();
     const safeName = name.trim().slice(0, 20) || 'Player';
     try {
       sessionStorage.setItem('yk_online_intent', JSON.stringify({
@@ -201,6 +213,7 @@ export default function PlayPage() {
 
   const joinRoom = () => {
     setError('');
+    blurActive();
     const code = roomCode.trim().toUpperCase();
     if (code.length < 4) {
       setError('Enter the full room code from your host.');
@@ -496,22 +509,32 @@ export default function PlayPage() {
                   <div className="online__panel online__panel--join">
                     <span className="online__label">JOIN</span>
                     <h3 className="font-display">Enter a code</h3>
-                    <label className="field field--tight">
-                      <span>Room code</span>
-                      <input
-                        type="text"
-                        className="code-input"
-                        maxLength={8}
-                        value={roomCode}
-                        onChange={(e) => setRoomCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
-                        placeholder="X7K2M"
-                        autoCapitalize="characters"
-                        spellCheck="false"
-                      />
-                    </label>
-                    <button type="button" className="btn btn-cyan btn-block" onClick={joinRoom}>
-                      Join room
-                    </button>
+                    <form
+                      className="online__joinform"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        joinRoom();
+                      }}
+                    >
+                      <label className="field field--tight">
+                        <span>Room code</span>
+                        <input
+                          type="text"
+                          className="code-input"
+                          maxLength={8}
+                          value={roomCode}
+                          onChange={(e) => setRoomCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
+                          placeholder="X7K2M"
+                          autoCapitalize="characters"
+                          autoComplete="off"
+                          enterKeyHint="go"
+                          spellCheck="false"
+                        />
+                      </label>
+                      <button type="submit" className="btn btn-cyan btn-block">
+                        Join room
+                      </button>
+                    </form>
                     <p className="online__note">
                       <span className="live-dot" /> Rooms are server-authoritative. Opponent hands never reach your browser.
                     </p>

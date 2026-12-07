@@ -241,12 +241,29 @@ function OnlineGame() {
     const intent = readJson(INTENT_KEY);
     if (!intent || hasSession) return;
     startedRef.current = true;
-    const task = intent.action === 'create' ? createRoom(intent.payload) : joinRoom(intent.payload);
-    task.then(() => {
-      sessionStorage.removeItem(INTENT_KEY);
-    }).catch(() => {
-      startedRef.current = false;
+    let cancelled = false;
+
+    // A free-tier host can still be booting when the first request fires, so
+    // retry transient join/create failures instead of dropping the player out.
+    const runIntent = async () => {
+      for (let attempt = 0; attempt < 4; attempt += 1) {
+        try {
+          if (intent.action === 'create') await createRoom(intent.payload);
+          else await joinRoom(intent.payload);
+          try { sessionStorage.removeItem(INTENT_KEY); } catch { /* ignore */ }
+          return;
+        } catch (err) {
+          const retryable = /did not respond|arena server|timed out|timeout|network|fetch|waking/i.test(err?.message || '');
+          if (cancelled || !retryable || attempt === 3) throw err;
+          await new Promise((resolve) => setTimeout(resolve, 2_500 * (attempt + 1)));
+        }
+      }
+    };
+
+    runIntent().catch(() => {
+      if (!cancelled) startedRef.current = false;
     });
+    return () => { cancelled = true; };
   }, [status, createRoom, joinRoom]);
 
   useEffect(() => {
@@ -333,7 +350,14 @@ function OnlineGame() {
   }
 
   if (!state && !error) {
-    return <LoadingTable label="Linking to the arena…" detail="Negotiating a private, server-authoritative room." />;
+    return (
+      <LoadingTable
+        label={IS_LOCAL_HOST ? 'Linking to the arena…' : 'Waking the arena server…'}
+        detail={IS_LOCAL_HOST
+          ? 'Negotiating a private, server-authoritative room.'
+          : 'The free arena server may be asleep. The first connection can take up to a minute — hold tight.'}
+      />
+    );
   }
 
   if (!state && error) {

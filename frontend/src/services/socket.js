@@ -25,12 +25,16 @@ export function wakeArena() {
       const timer = setTimeout(() => controller.abort(), 20_000);
       try {
         const res = await fetch(`${SOCKET_URL}/api/health`, { signal: controller.signal, cache: 'no-store' });
-        if (res.ok) return true;
+        // A spinning-up host can answer with an HTML loading page, so never
+        // trust the status alone — the API must return its JSON health payload.
+        const data = await res.json().catch(() => null);
+        if (res.ok && data?.ok === true) return true;
       } catch {
         // Cold start or offline — retry while the host wakes up.
       } finally {
         clearTimeout(timer);
       }
+      await new Promise((r) => setTimeout(r, 3_000));
     }
     return false;
   })().finally(() => { wakePromise = null; });
